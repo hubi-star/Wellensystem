@@ -124,7 +124,8 @@ if (-not $Offline) {
         $remote = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/$GithubRepo/main/mod/$ModName/mod.json" -TimeoutSec 15 -Headers @{ "User-Agent" = "Wellensystem-Installer" }
         $tag = [string]$remote.Version
         $downloadUrl = "https://github.com/$GithubRepo/archive/refs/heads/main.zip"
-        $localVersion = Get-ModVersion $ModSrc
+        $localVersion = "0.0.0"
+        if (Test-Path (Join-Path $ModSrc "mod.json")) { $localVersion = Get-ModVersion $ModSrc }
         if ($tag -and ([version]$tag -gt [version]$localVersion)) {
             Write-Host "Neuere Version $tag gefunden (Archiv: $localVersion) - lade herunter ..."
             $tmp = Join-Path ([IO.Path]::GetTempPath()) ("wellensystem_" + [guid]::NewGuid())
@@ -141,12 +142,15 @@ if (-not $Offline) {
             Write-Host "Archiv ist aktuell (Version $localVersion)."
         }
     } catch {
-        Write-Host "(GitHub nicht erreichbar oder Fehler - installiere Version aus dem Archiv)"
+        Write-Host "(GitHub nicht erreichbar oder Fehler)"
     }
 }
 
 if (-not (Test-Path (Join-Path $ModSrc "mod.json"))) {
-    Write-Host "FEHLER: Mod-Dateien nicht gefunden ($ModSrc). Bitte das ganze Archiv entpacken." -ForegroundColor Red
+    Write-Host ""
+    Write-Host "FEHLER: Die Mod konnte nicht von GitHub geladen werden." -ForegroundColor Red
+    Write-Host "  - Besteht eine Internetverbindung?"
+    Write-Host "  - Ist das Repository github.com/$GithubRepo oeffentlich?"
     exit 1
 }
 

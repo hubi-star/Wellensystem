@@ -29,6 +29,8 @@ PvE-Spielmodi für Private Matches in [Northstar](https://northstar.tf): Überle
 - **Deutsch und Englisch** – automatisch nach Spielsprache
 
 ## Installation
+> **Tipp:** Es reicht der kleine Installer (nur `install.*`-Dateien). Er lädt die Mod immer automatisch in der neuesten Version von GitHub – für Updates einfach erneut starten.
+
 1. [Neueste Version als ZIP herunterladen](https://github.com/hubi-star/Wellensystem/archive/refs/heads/main.zip) und entpacken
 2. **Windows:** `install.bat` doppelklicken · **Linux:** `Wellensystem-installieren.desktop` doppelklicken (oder `bash install.sh`)
 3. Titanfall 2 mit Northstar starten → Private Match → Modus unter **PvE** wählen

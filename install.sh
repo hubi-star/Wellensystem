@@ -194,13 +194,13 @@ check_online_update() {
     echo "Prüfe auf neue Version (github.com/$GITHUB_REPO) ..."
     # Versionsnummer direkt aus der mod.json im Repository lesen
     local remote_json tag url
-    remote_json="$(curl -fsSL --max-time 15 "https://raw.githubusercontent.com/$GITHUB_REPO/main/mod/$MOD_NAME/mod.json" 2>/dev/null)" || { echo "(GitHub nicht erreichbar - installiere Version aus dem Archiv)"; return; }
+    remote_json="$(curl -fsSL --max-time 15 "https://raw.githubusercontent.com/$GITHUB_REPO/main/mod/$MOD_NAME/mod.json" 2>/dev/null)" || { echo "(GitHub nicht erreichbar)"; return; }
     tag="$(printf '%s' "$remote_json" | grep -oP '"Version"\s*:\s*"\K[^"]+' | head -n1)"
     url="https://github.com/$GITHUB_REPO/archive/refs/heads/main.zip"
     local local_version
     local_version="$(mod_version "$MOD_SRC")"
     if [ -z "$tag" ] || [ -z "$url" ]; then
-        echo "(Keine Version auf GitHub gefunden - installiere Version aus dem Archiv)"
+        echo "(Keine Version auf GitHub gefunden)"
         return
     fi
     if ! version_gt "$tag" "${local_version:-0}"; then
@@ -211,7 +211,7 @@ check_online_update() {
     local tmp
     tmp="$(mktemp -d)"
     if ! curl -fsSL --max-time 120 -o "$tmp/mod.zip" "$url"; then
-        echo "(Download fehlgeschlagen - installiere Version aus dem Archiv)"
+        echo "(Download fehlgeschlagen)"
         return
     fi
     if command -v unzip >/dev/null 2>&1; then
@@ -219,7 +219,7 @@ check_online_update() {
     elif command -v python3 >/dev/null 2>&1; then
         python3 -m zipfile -e "$tmp/mod.zip" "$tmp/x" || return
     else
-        echo "(unzip fehlt - installiere Version aus dem Archiv)"
+        echo "(unzip fehlt)"
         return
     fi
     local found
@@ -235,9 +235,13 @@ if [ "$OFFLINE" -eq 0 ]; then
 fi
 
 if [ ! -f "$MOD_SRC/mod.json" ]; then
-    echo "FEHLER: Mod-Dateien nicht gefunden ($MOD_SRC). Bitte das ganze Archiv entpacken."
+    echo
+    echo "FEHLER: Die Mod konnte nicht von GitHub geladen werden."
+    echo "  - Besteht eine Internetverbindung?"
+    echo "  - Ist das Repository github.com/$GITHUB_REPO öffentlich?"
     exit 1
 fi
+
 
 NEW_VERSION="$(mod_version "$MOD_SRC")"
 

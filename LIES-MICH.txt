@@ -112,6 +112,10 @@ EINSTELLUNGEN (Private Match -> Match-Einstellungen)
     Mit Titan starten                Standard Aus (Titan-Ansturm: immer an)
     Start-Loadout                    Standard Monarch (oder Ion, Scorch, Brute ...)
 
+  Wellensystem: Alle gegen Alle / Alle auf dich:
+    Gegner-Art                       Piloten mit Titans (Standard) / Nur Titans /
+                                     Nur Piloten / Nur Bodentruppen / Gemischt
+
 SPRACHE
   Deutsch oder Englisch - automatisch nach der Spielsprache von Titanfall 2.
   (Deutsch, wenn das Spiel auf Deutsch steht, sonst Englisch.)

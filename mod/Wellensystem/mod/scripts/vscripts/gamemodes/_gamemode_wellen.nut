@@ -59,6 +59,7 @@ struct
 	bool allOnYou = false    // Alle auf dich: alle NPC-Piloten jagen dich
 	bool pilotWar = false    // ffa || allOnYou: NPC-Piloten rufen eigene Titans und steigen ein
 	int nextFfaTeam = 4      // naechste freie Team-Nummer fuer Alle gegen Alle
+	int warEnemyType = 0     // Einstellung "Gegner-Art": 0 Piloten+Titans, 1 nur Titans, 2 nur Piloten, 3 nur Bodentruppen, 4 gemischt
 	int playerKills = 0
 
 	// Einstellungen (Private Match -> Match-Einstellungen -> Wellensystem)
@@ -195,6 +196,7 @@ void function WS_ReadSettings()
 		file.thievesEnabled = false
 	}
 	file.startKit = GetCurrentPlaylistVarInt( "wellen_start_loadout", 0 )
+	file.warEnemyType = WS_Clamp( GetCurrentPlaylistVarInt( "wellen_krieg_gegner", 0 ), 0, 4 )
 }
 
 // Titan-Leiste sofort voll -> Titanfall verfuegbar
@@ -690,11 +692,15 @@ void function WS_PilotWarLoop()
 			WS_AnnounceAll( "#WS_LEVEL_CAPS " + level, "#WS_PILOTS_STRONGER", < 1.0, 0.5, 0.1 >, ANNOUNCEMENT_STYLE_QUICK )
 		}
 
-		// so viele Piloten (inkl. ihrer Titans) sollen gleichzeitig unterwegs sein
+		// so viele Gegner-Einheiten sollen gleichzeitig unterwegs sein
 		int wanted = file.ffa ? WS_Clamp( 6 + level / 2, 6, 12 ) : WS_Clamp( 2 + level, 3, 12 )
+		if ( file.warEnemyType == 3 )
+			wanted *= 3 // Bodentruppen kommen in Vierergruppen und sind schwaecher
+		else if ( file.warEnemyType == 4 )
+			wanted *= 2
 		wanted = WS_Clamp( int( wanted * file.enemyStrength + 0.5 ), 1, file.maxAlive )
 
-		if ( WS_CountWarPilots() < wanted )
+		if ( WS_CountAliveEnemies() < wanted )
 		{
 			array<entity> points = WS_GetGroundSpawns()
 			if ( points.len() > 0 )
@@ -703,7 +709,25 @@ void function WS_PilotWarLoop()
 				int team = WS_TEAM_ENEMY
 				if ( file.ffa )
 					team = WS_NextFfaTeam()
-				thread WS_SpawnWarPilot( node.GetOrigin(), node.GetAngles(), team, level, "" )
+
+				int kind = file.warEnemyType
+				if ( kind == 4 ) // gemischt
+				{
+					float r = RandomFloat( 1.0 )
+					kind = r < 0.4 ? 0 : ( r < 0.6 ? 1 : ( r < 0.75 ? 2 : 3 ) )
+				}
+
+				if ( kind == 0 )
+					thread WS_SpawnWarPilot( node.GetOrigin(), node.GetAngles(), team, level, "", true )
+				else if ( kind == 1 )
+					thread WS_SpawnWarTitanDirect( team, level )
+				else if ( kind == 2 )
+					thread WS_SpawnWarPilot( node.GetOrigin(), node.GetAngles(), team, level, "", false )
+				else
+				{
+					thread WS_SpawnWarGroundSquad( node.GetOrigin(), node.GetAngles(), team, level )
+					wait 4.0 // Drop Pod ist unterwegs, nicht sofort nochmal zaehlen
+				}
 			}
 		}
 
@@ -737,7 +761,7 @@ int function WS_CountWarPilots()
 	return n
 }
 
-void function WS_SpawnWarPilot( vector origin, vector angles, int team, int level, string callsign )
+void function WS_SpawnWarPilot( vector origin, vector angles, int team, int level, string callsign, bool canCallTitan = true )
 {
 	if ( callsign == "" )
 		callsign = WS_PILOT_CALLSIGNS[ RandomInt( WS_PILOT_CALLSIGNS.len() ) ]
@@ -754,7 +778,70 @@ void function WS_SpawnWarPilot( vector origin, vector angles, int team, int leve
 	pilot.SetTitle( callsign )
 	WS_ShowEnemyOnMinimap( pilot )
 
-	thread WS_WarPilotBrain( pilot, callsign, level )
+	thread WS_WarPilotBrain( pilot, callsign, level, canCallTitan )
+}
+
+// Gegner-Art "Nur Titans": KI-Titan faellt direkt (ohne Pilot, kein Aussteigen)
+void function WS_SpawnWarTitanDirect( int team, int level )
+{
+	array<entity> points = WS_GetTitanSpawns()
+	if ( points.len() == 0 )
+		return
+	entity node = WS_PickNode( points, WS_GetFocusOrigin(), 2000.0, 6500.0 )
+
+	string aiSettings = WS_ALLY_TITAN_AISETTINGS[ RandomInt( WS_ALLY_TITAN_AISETTINGS.len() ) ]
+	string setFile = expect string( Dev_GetAISettingByKeyField_Global( aiSettings, "npc_titan_player_settings" ) )
+
+	entity titan = CreateNPCTitan( setFile, team, node.GetOrigin(), node.GetAngles() )
+	SetSpawnOption_Titanfall( titan )
+	SetSpawnOption_Warpfall( titan )
+	SetSpawnOption_AISettings( titan, aiSettings )
+	DispatchSpawn( titan )
+
+	titan.SetTitle( WS_TitanDisplayName( setFile ) )
+	WS_ShowEnemyOnMinimap( titan )
+	thread WS_WarTitanBrain( titan, "", level, false )
+}
+
+// Gegner-Art "Nur Bodentruppen": Vierergruppe per Drop Pod
+void function WS_SpawnWarGroundSquad( vector origin, vector angles, int team, int level )
+{
+	array<string> types = [ "npc_soldier", "npc_soldier" ]
+	if ( level >= 2 )
+		types.append( "npc_spectre" )
+	if ( level >= 4 )
+		types.append( "npc_stalker" )
+	string content = types[ RandomInt( types.len() ) ]
+
+	thread AiGameModes_SpawnDropPod( origin, angles, team, content, WS_WarSquadHandler )
+}
+
+void function WS_WarSquadHandler( array<entity> guys )
+{
+	foreach ( entity guy in guys )
+		if ( IsAlive( guy ) )
+			WS_ShowEnemyOnMinimap( guy )
+
+	svGlobal.levelEnt.EndSignal( "GameStateChanged" )
+	while ( true )
+	{
+		bool anyAlive = false
+		foreach ( entity guy in guys )
+		{
+			if ( !IsAlive( guy ) )
+				continue
+			anyAlive = true
+			entity target = WS_WarFindTarget( guy )
+			if ( IsValid( target ) )
+			{
+				guy.AssaultPoint( target.GetOrigin() )
+				guy.AssaultSetGoalRadius( 1200 )
+			}
+		}
+		if ( !anyAlive )
+			return
+		wait RandomFloatRange( 5.0, 9.0 )
+	}
 }
 
 // sucht das naechste Ziel: im FFA jeder andere, sonst die Spieler
@@ -783,7 +870,7 @@ entity function WS_WarFindTarget( entity me )
 	return best
 }
 
-void function WS_WarPilotBrain( entity pilot, string callsign, int level )
+void function WS_WarPilotBrain( entity pilot, string callsign, int level, bool canCallTitan )
 {
 	pilot.EndSignal( "OnDeath" )
 	pilot.EndSignal( "OnDestroy" )
@@ -804,7 +891,7 @@ void function WS_WarPilotBrain( entity pilot, string callsign, int level )
 			pilot.AssaultSetGoalRadius( 600 )
 		}
 
-		if ( Time() >= titanReadyAt )
+		if ( canCallTitan && Time() >= titanReadyAt )
 		{
 			waitthread WS_WarPilotCallTitan( pilot, callsign, level )
 			// hat nicht geklappt (kein Platz / Titan sofort zerstoert) -> spaeter nochmal
@@ -860,17 +947,17 @@ void function WS_WarPilotCallTitan( entity pilot, string callsign, int level )
 
 	// einsteigen: Titan uebernimmt (zuerst starten, dann Pilot entfernen -
 	// das Entfernen beendet diesen Thread)
-	thread WS_WarTitanBrain( titan, callsign, level )
+	thread WS_WarTitanBrain( titan, callsign, level, true )
 	pilot.Destroy()
 }
 
-void function WS_WarTitanBrain( entity titan, string callsign, int level )
+void function WS_WarTitanBrain( entity titan, string callsign, int level, bool ejects )
 {
 	// stirbt der Titan, steigt der Pilot aus und kaempft weiter
 	AddEntityCallback_OnKilled( titan,
-		void function( entity t, var damageInfo ) : ( callsign, level )
+		void function( entity t, var damageInfo ) : ( callsign, level, ejects )
 		{
-			if ( GetGameState() != eGameState.Playing )
+			if ( !ejects || GetGameState() != eGameState.Playing )
 				return
 			vector pos = t.GetOrigin() + < RandomFloatRange( -150.0, 150.0 ), RandomFloatRange( -150.0, 150.0 ), 32 >
 			thread WS_SpawnWarPilot( pos, < 0, RandomFloat( 360.0 ), 0 >, t.GetTeam(), level, callsign )

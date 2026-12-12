@@ -169,6 +169,14 @@ T = {
 "WS_ALLONYOU_DESC": ("Alle Piloten jagen dich - und sie haben Titans!", "Every pilot is hunting you - and they have titans!"),
 "WS_PILOTS_STRONGER": ("Mehr Piloten, schnellere Titans!", "More pilots, faster titans!"),
 "WS_CALLS_TITAN": ("ruft seinen Titan!", "is calling in their titan!"),
+# --- Gegner-Art (v2.3)
+"MODE_SETTING_CATEGORY_WELLEN_KRIEG": ("Wellensystem: Alle gegen Alle / Alle auf dich", "Wave System: Free-for-All / All on You"),
+"WELLEN_SETTING_KRIEG_GEGNER": ("Gegner-Art", "Enemy type"),
+"WS_WAR_PILOTS_TITANS": ("Piloten mit Titans", "Pilots with titans"),
+"WS_WAR_TITANS_ONLY": ("Nur Titans", "Titans only"),
+"WS_WAR_PILOTS_ONLY": ("Nur Piloten", "Pilots only"),
+"WS_WAR_GROUND_ONLY": ("Nur Bodentruppen", "Ground troops only"),
+"WS_WAR_MIXED": ("Gemischt", "Mixed"),
 }
 LANGS = ["english","german","french","italian","spanish","mspanish","portuguese","russian","polish","japanese","tchinese"]
 out = sys.argv[1]

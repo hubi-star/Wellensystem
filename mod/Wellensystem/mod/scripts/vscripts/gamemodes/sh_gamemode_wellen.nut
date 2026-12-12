@@ -68,6 +68,11 @@ void function CreateGamemodesWellen()
 	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_START", "wellen_start_loadout",
 		[ "#WS_KIT_STANDARD", "#WS_KIT_EXPEDITION", "#WS_KIT_ION", "#WS_KIT_SCORCH", "#WS_KIT_RONIN", "#WS_KIT_NORTHSTAR", "#WS_KIT_TONE", "#WS_KIT_LEGION", "#WS_KIT_BRUTE" ],
 		"0", "#WELLEN_SETTING_START_LOADOUT" )
+
+	// Alle gegen Alle / Alle auf dich
+	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_KRIEG", "wellen_krieg_gegner",
+		[ "#WS_WAR_PILOTS_TITANS", "#WS_WAR_TITANS_ONLY", "#WS_WAR_PILOTS_ONLY", "#WS_WAR_GROUND_ONLY", "#WS_WAR_MIXED" ],
+		"0", "#WELLEN_SETTING_KRIEG_GEGNER" )
 }
 
 void function CreateOneWellenMode( string mode, string name, string desc, array<int> color )

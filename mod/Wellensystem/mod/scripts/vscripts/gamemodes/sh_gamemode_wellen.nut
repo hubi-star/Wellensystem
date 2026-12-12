@@ -40,7 +40,8 @@ void function CreateGamemodesWellen()
 	CreateOneWellenMode( GAMEMODE_ALLEAUFDICH, "#GAMEMODE_ALLEAUFDICH", "#PL_alleaufdich_desc", [ 230, 50, 120, 255 ] )
 
 	// Einstellungen im Private-Match-Menue ("Match-Einstellungen")
-	array<string> onOff = [ "#WS_SETTING_OFF", "#WS_SETTING_ON" ]
+	// Hinweis: bewusst nur Zahlenfelder (Arbitrary). Auswahllisten (Enum) loesen im
+	// Private-Match-Menue von Northstar einen Absturz aus ("negative index -1").
 
 	// Allgemein
 	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN", "wellen_leben", "5", "#WELLEN_SETTING_LEBEN" )
@@ -48,11 +49,11 @@ void function CreateGamemodesWellen()
 	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN", "wellen_pause", "10", "#WELLEN_SETTING_PAUSE" )
 
 	// Features an/aus
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_diebe", onOff, "1", "#WELLEN_SETTING_DIEBE" )
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_batterien", onOff, "1", "#WELLEN_SETTING_BATTERIEN" )
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_verstaerkung", onOff, "1", "#WELLEN_SETTING_VERSTAERKUNG" )
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_bossfrage", onOff, "1", "#WELLEN_SETTING_BOSSFRAGE" )
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_f1menue", onOff, "1", "#WELLEN_SETTING_F1MENUE" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_diebe", "1", "#WELLEN_SETTING_DIEBE" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_batterien", "1", "#WELLEN_SETTING_BATTERIEN" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_verstaerkung", "1", "#WELLEN_SETTING_VERSTAERKUNG" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_bossfrage", "1", "#WELLEN_SETTING_BOSSFRAGE" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_FEATURES", "wellen_f1menue", "1", "#WELLEN_SETTING_F1MENUE" )
 
 	// Gegner-Mengen
 	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_MENGEN", "wellen_max_gegner", "32", "#WELLEN_SETTING_MAX_GEGNER" )
@@ -64,15 +65,11 @@ void function CreateGamemodesWellen()
 	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_TEMPO", "wellen_boss_alle", "5", "#WELLEN_SETTING_BOSS_ALLE" )
 
 	// Startausruestung
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_START", "wellen_start_titan", onOff, "0", "#WELLEN_SETTING_START_TITAN" )
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_START", "wellen_start_loadout",
-		[ "#WS_KIT_STANDARD", "#WS_KIT_EXPEDITION", "#WS_KIT_ION", "#WS_KIT_SCORCH", "#WS_KIT_RONIN", "#WS_KIT_NORTHSTAR", "#WS_KIT_TONE", "#WS_KIT_LEGION", "#WS_KIT_BRUTE" ],
-		"0", "#WELLEN_SETTING_START_LOADOUT" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_START", "wellen_start_titan", "0", "#WELLEN_SETTING_START_TITAN" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_START", "wellen_start_loadout", "0", "#WELLEN_SETTING_START_LOADOUT" )
 
 	// Alle gegen Alle / Alle auf dich
-	AddPrivateMatchModeSettingEnum( "#MODE_SETTING_CATEGORY_WELLEN_KRIEG", "wellen_krieg_gegner",
-		[ "#WS_WAR_PILOTS_TITANS", "#WS_WAR_TITANS_ONLY", "#WS_WAR_PILOTS_ONLY", "#WS_WAR_GROUND_ONLY", "#WS_WAR_MIXED" ],
-		"0", "#WELLEN_SETTING_KRIEG_GEGNER" )
+	AddPrivateMatchModeSettingArbitrary( "#MODE_SETTING_CATEGORY_WELLEN_KRIEG", "wellen_krieg_gegner", "0", "#WELLEN_SETTING_KRIEG_GEGNER" )
 }
 
 void function CreateOneWellenMode( string mode, string name, string desc, array<int> color )

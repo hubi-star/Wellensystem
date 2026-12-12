@@ -120,16 +120,17 @@ if (-not $Offline) {
     try {
         Write-Host "Pruefe auf neue Version (github.com/$GithubRepo) ..."
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$GithubRepo/releases/latest" -TimeoutSec 15 -Headers @{ "User-Agent" = "Wellensystem-Installer" }
-        $tag = ($rel.tag_name -replace '^v', '')
-        $asset = $rel.assets | Where-Object { $_.name -eq "Wellensystem-Mod.zip" } | Select-Object -First 1
+        # Versionsnummer direkt aus der mod.json im Repository lesen
+        $remote = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/$GithubRepo/main/mod/$ModName/mod.json" -TimeoutSec 15 -Headers @{ "User-Agent" = "Wellensystem-Installer" }
+        $tag = [string]$remote.Version
+        $downloadUrl = "https://github.com/$GithubRepo/archive/refs/heads/main.zip"
         $localVersion = Get-ModVersion $ModSrc
-        if ($asset -and ([version]$tag -gt [version]$localVersion)) {
+        if ($tag -and ([version]$tag -gt [version]$localVersion)) {
             Write-Host "Neuere Version $tag gefunden (Archiv: $localVersion) - lade herunter ..."
             $tmp = Join-Path ([IO.Path]::GetTempPath()) ("wellensystem_" + [guid]::NewGuid())
             New-Item -ItemType Directory -Path $tmp | Out-Null
             $zip = Join-Path $tmp "mod.zip"
-            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 120
+            Invoke-WebRequest -Uri $downloadUrl -OutFile $zip -UseBasicParsing -TimeoutSec 120
             Expand-Archive -Path $zip -DestinationPath (Join-Path $tmp "x") -Force
             $found = Get-ChildItem -Path (Join-Path $tmp "x") -Recurse -Filter "mod.json" | Where-Object { $_.Directory.Name -eq $ModName -and $_.Directory.Parent.Name -eq "mod" } | Select-Object -First 1
             if ($found) {

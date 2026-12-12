@@ -192,11 +192,11 @@ version_gt() { # $1 > $2 ?
 check_online_update() {
     command -v curl >/dev/null 2>&1 || { echo "(curl fehlt - Update-Prüfung übersprungen)"; return; }
     echo "Prüfe auf neue Version (github.com/$GITHUB_REPO) ..."
-    local json
-    json="$(curl -fsSL --max-time 15 "https://api.github.com/repos/$GITHUB_REPO/releases/latest" 2>/dev/null)" || { echo "(GitHub nicht erreichbar - installiere Version aus dem Archiv)"; return; }
-    local tag url
-    tag="$(printf '%s' "$json" | grep -oP '"tag_name"\s*:\s*"v?\K[^"]+' | head -n1)"
-    url="$(printf '%s' "$json" | grep -oP '"browser_download_url"\s*:\s*"\K[^"]+Wellensystem-Mod\.zip' | head -n1)"
+    # Versionsnummer direkt aus der mod.json im Repository lesen
+    local remote_json tag url
+    remote_json="$(curl -fsSL --max-time 15 "https://raw.githubusercontent.com/$GITHUB_REPO/main/mod/$MOD_NAME/mod.json" 2>/dev/null)" || { echo "(GitHub nicht erreichbar - installiere Version aus dem Archiv)"; return; }
+    tag="$(printf '%s' "$remote_json" | grep -oP '"Version"\s*:\s*"\K[^"]+' | head -n1)"
+    url="https://github.com/$GITHUB_REPO/archive/refs/heads/main.zip"
     local local_version
     local_version="$(mod_version "$MOD_SRC")"
     if [ -z "$tag" ] || [ -z "$url" ]; then

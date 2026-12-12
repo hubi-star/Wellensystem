@@ -27,11 +27,11 @@ PvE-Spielmodi für Private Matches in [Northstar](https://northstar.tf): Überle
 - **Deutsch und Englisch** – automatisch nach Spielsprache
 
 ## Installation
-1. [Neueste Version herunterladen](../../releases/latest) (`Wellensystem-Mod.zip`) und entpacken
+1. [Neueste Version als ZIP herunterladen](https://github.com/hubi-star/Wellensystem/archive/refs/heads/main.zip) und entpacken
 2. **Windows:** `install.bat` doppelklicken · **Linux:** `Wellensystem-installieren.desktop` doppelklicken (oder `bash install.sh`)
 3. Titanfall 2 mit Northstar starten → Private Match → Modus unter **PvE** wählen
 
-Der Installer findet Titanfall 2 automatisch, ersetzt alte Versionen und lädt – wenn verfügbar – automatisch die **neueste Version von GitHub**.
+Der Installer findet Titanfall 2 automatisch, ersetzt alte Versionen und lädt – wenn verfügbar – automatisch die **neueste Version von GitHub** (aus `mod/Wellensystem/mod.json` im Branch `main`).
 Optionen: `--uninstall` / `-Uninstall` (entfernen), `--offline` / `-Offline` (ohne Update-Prüfung).
 
 Voraussetzung: Titanfall 2 + Northstar (z. B. über FlightCore).
@@ -46,4 +46,4 @@ Modes: *Wave System: Endless*, *Wave System: 10 Waves + Boss*, *Onslaught*, *Tit
 
 Features: balanced backup (allied titans + dropships), battery thieves, random batteries, boss super batteries, become the boss yourself (with titanfall cutscene), singleplayer-style titan loadouts via **F1** or chat (`!ion`, `!brute`, …), many match settings, German and English (automatic, based on game language).
 
-**Install:** download the [latest release](../../releases/latest), extract, run `install.bat` (Windows) or `install.sh` / the `.desktop` file (Linux). The installer finds Titanfall 2, replaces old versions and fetches the newest release from GitHub automatically.
+**Install:** [download the latest version as ZIP](https://github.com/hubi-star/Wellensystem/archive/refs/heads/main.zip), extract, run `install.bat` (Windows) or `install.sh` / the `.desktop` file (Linux). The installer finds Titanfall 2, replaces old versions and fetches the newest version from GitHub automatically.

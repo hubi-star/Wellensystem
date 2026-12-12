@@ -15,6 +15,8 @@ PvE-Spielmodi für Private Matches in [Northstar](https://northstar.tf): Überle
 | **Boss-Rush** | Ein Boss nach dem anderen, jeder stärker als der letzte |
 | **Pilotenjagd** | Nur schnelle Elite-Piloten jagen dich |
 | **Einzelkämpfer** | Dauerangriff ohne Verstärkung, mit nur einem Leben |
+| **Alle gegen Alle** | KI-Piloten kämpfen jeder gegen jeden (und gegen dich), rufen eigene Titans und steigen selbst ein |
+| **Alle auf dich** | Alle KI-Piloten jagen nur dich – mit eigenen Titans. Du startest mit Titan |
 
 ## Features
 - Grunts, Spectres, Stalker, Reaper und Titans (per Titanfall), Bosse mit Loadout-Namen
@@ -42,7 +44,7 @@ Voraussetzung: Titanfall 2 + Northstar (z. B. über FlightCore).
 ## English
 
 PvE game modes for Northstar private matches: survive waves of AI enemies – solo or with friends.
-Modes: *Wave System: Endless*, *Wave System: 10 Waves + Boss*, *Onslaught*, *Titan Rush*, *Boss Rush*, *Pilot Hunt*, *Lone Wolf* (all under **PvE**).
+Modes: *Wave System: Endless*, *Wave System: 10 Waves + Boss*, *Onslaught*, *Titan Rush*, *Boss Rush*, *Pilot Hunt*, *Lone Wolf*, *Free-for-All*, *All on You* (all under **PvE**). In the last two, AI pilots call in their own titans and embark on their own.
 
 Features: balanced backup (allied titans + dropships), battery thieves, random batteries, boss super batteries, become the boss yourself (with titanfall cutscene), singleplayer-style titan loadouts via **F1** or chat (`!ion`, `!brute`, …), many match settings, German and English (automatic, based on game language).
 

@@ -55,6 +55,11 @@ struct
 	bool pilotHunt = false   // Pilotenjagd: nur Elite-Piloten
 	bool loneWolf = false    // Einzelkaempfer: Dauerangriff ohne Verstaerkung, 1 Leben
 	bool bossRush = false    // Boss-Rush: ein Boss nach dem anderen
+	bool ffa = false         // Alle gegen Alle: jeder NPC-Pilot kaempft fuer sich
+	bool allOnYou = false    // Alle auf dich: alle NPC-Piloten jagen dich
+	bool pilotWar = false    // ffa || allOnYou: NPC-Piloten rufen eigene Titans und steigen ein
+	int nextFfaTeam = 4      // naechste freie Team-Nummer fuer Alle gegen Alle
+	int playerKills = 0
 
 	// Einstellungen (Private Match -> Match-Einstellungen -> Wellensystem)
 	bool thievesEnabled = true
@@ -103,8 +108,11 @@ void function GamemodeWellen_Init()
 	file.pilotHunt = ( GAMETYPE == GAMEMODE_PILOTENJAGD )
 	file.loneWolf = ( GAMETYPE == GAMEMODE_EINZELKAEMPFER )
 	file.bossRush = ( GAMETYPE == GAMEMODE_BOSSRUSH )
+	file.ffa = ( GAMETYPE == GAMEMODE_ALLEGEGENALLE )
+	file.allOnYou = ( GAMETYPE == GAMEMODE_ALLEAUFDICH )
+	file.pilotWar = file.ffa || file.allOnYou
 	file.chaos = ( GAMETYPE == GAMEMODE_DAUERANGRIFF || file.titanRush || file.pilotHunt || file.loneWolf )
-	file.endless = ( GAMETYPE == GAMEMODE_WELLEN_ENDLOS || file.chaos || file.bossRush )
+	file.endless = ( GAMETYPE == GAMEMODE_WELLEN_ENDLOS || file.chaos || file.bossRush || file.pilotWar )
 
 	file.lives = GetCurrentPlaylistVarInt( "wellen_leben", 5 )
 	file.enemyStrength = GetCurrentPlaylistVarFloat( "wellen_staerke", 100.0 ) / 100.0
@@ -116,6 +124,9 @@ void function GamemodeWellen_Init()
 	// Einzelkaempfer: genau 1 Leben
 	if ( file.loneWolf )
 		file.lives = 1
+	// Alle gegen Alle: wie Deathmatch, unendlich Leben
+	if ( file.ffa )
+		file.lives = 0
 
 	WS_ReadSettings()
 
@@ -175,7 +186,14 @@ void function WS_ReadSettings()
 	if ( file.chaosBossEvery < 1 )
 		file.chaosBossEvery = 1
 
-	file.startWithTitan = GetCurrentPlaylistVarInt( "wellen_start_titan", 0 ) != 0 || file.titanRush
+	file.startWithTitan = GetCurrentPlaylistVarInt( "wellen_start_titan", 0 ) != 0 || file.titanRush || file.pilotWar
+	// Piloten-Krieg: keine Verstaerkung, keine Bosse, keine Batteriediebe
+	if ( file.pilotWar )
+	{
+		file.backupEnabled = false
+		file.bossOfferEnabled = false
+		file.thievesEnabled = false
+	}
 	file.startKit = GetCurrentPlaylistVarInt( "wellen_start_loadout", 0 )
 }
 
@@ -290,7 +308,9 @@ void function WS_OnPlaying()
 
 	printt( "[Wellensystem] Karte: " + GetMapName() + "  DropPod-Punkte: " + string( SpawnPoints_GetDropPod().len() ) + "  Titan-Punkte: " + string( SpawnPoints_GetTitan().len() ) + "  Pilot-Punkte: " + string( SpawnPoints_GetPilot().len() ) + "  Dropship-Punkte: " + string( GetZiplineDropshipSpawns().len() ) + "  AI-Nodes: " + string( GetNodeCount() ) )
 
-	if ( file.bossRush )
+	if ( file.pilotWar )
+		thread WS_PilotWarLoop()
+	else if ( file.bossRush )
 		thread WS_BossRushLoop()
 	else if ( file.chaos )
 		thread WS_ChaosLoop()
@@ -627,6 +647,252 @@ void function WS_SpawnAllyBossNPC( int level )
 	thread WS_SpawnAllyTitan( node.GetOrigin(), node.GetAngles(), true, level )
 }
 
+// =====================================================================
+// Piloten-Krieg ("Alle gegen Alle" / "Alle auf dich")
+// NPC-Piloten laden ihren Titan auf, rufen ihn per Titanfall, rennen hin
+// und steigen selbst ein. Wird ihr Titan zerstoert, steigen sie aus und
+// kaempfen zu Fuss weiter, bis der naechste Titan bereit ist.
+// (Respawns eigene NPC-Titan-Pilot-Funktionen sind im Spiel abgeschaltet,
+//  daher hier selbst nachgebaut.)
+// =====================================================================
+
+const array<string> WS_PILOT_CALLSIGNS = [ "Falcon", "Cobra", "Wolf", "Ghost", "Blitz", "Raven", "Shark", "Lynx", "Hawk", "Fox", "Tiger", "Viper", "Bear", "Storm", "Jackal", "Orca" ]
+const array<string> WS_PILOT_WEAPONS = [ "mp_weapon_rspn101", "mp_weapon_car", "mp_weapon_alternator_smg", "mp_weapon_hemlok", "mp_weapon_r97", "mp_weapon_shotgun", "mp_weapon_vinson", "mp_weapon_lmg" ]
+
+void function WS_PilotWarLoop()
+{
+	svGlobal.levelEnt.EndSignal( "GameStateChanged" )
+
+	wait 2.0
+	foreach ( entity player in GetPlayerArray() )
+		thread WS_CreateStatusDelayed( player )
+
+	if ( file.ffa )
+		WS_AnnounceAll( "#WS_FFA_CAPS", "#WS_FFA_DESC", < 1.0, 0.3, 0.1 >, ANNOUNCEMENT_STYLE_BIG )
+	else
+		WS_AnnounceAll( "#WS_ALLONYOU_CAPS", "#WS_ALLONYOU_DESC", < 1.0, 0.3, 0.1 >, ANNOUNCEMENT_STYLE_BIG )
+	WS_GrantStartTitans()
+	wait 3.0
+
+	float startTime = Time()
+	file.currentWave = 1
+	file.waveRunning = true
+	PlayMusicToAll( eMusicPieceID.GAMEMODE_1 )
+
+	while ( true )
+	{
+		int level = 1 + int( ( Time() - startTime ) / file.chaosLevelTime )
+		if ( level != file.currentWave )
+		{
+			file.currentWave = level
+			foreach ( entity player in GetPlayerArray() )
+				player.AddToPlayerGameStat( PGS_ASSAULT_SCORE, 10 * level )
+			WS_AnnounceAll( "#WS_LEVEL_CAPS " + level, "#WS_PILOTS_STRONGER", < 1.0, 0.5, 0.1 >, ANNOUNCEMENT_STYLE_QUICK )
+		}
+
+		// so viele Piloten (inkl. ihrer Titans) sollen gleichzeitig unterwegs sein
+		int wanted = file.ffa ? WS_Clamp( 6 + level / 2, 6, 12 ) : WS_Clamp( 2 + level, 3, 12 )
+		wanted = WS_Clamp( int( wanted * file.enemyStrength + 0.5 ), 1, file.maxAlive )
+
+		if ( WS_CountWarPilots() < wanted )
+		{
+			array<entity> points = WS_GetGroundSpawns()
+			if ( points.len() > 0 )
+			{
+				entity node = WS_PickNode( points, WS_GetFocusOrigin(), 1500.0, 6000.0 )
+				int team = WS_TEAM_ENEMY
+				if ( file.ffa )
+					team = WS_NextFfaTeam()
+				thread WS_SpawnWarPilot( node.GetOrigin(), node.GetAngles(), team, level, "" )
+			}
+		}
+
+		WS_SetStatus( "#WS_LEVEL " + level, file.ffa ? ( "Kills: " + file.playerKills ) : ( "#WS_ENEMIES " + string( WS_CountAliveEnemies() ) ) )
+		wait RandomFloatRange( 1.0, 3.0 )
+	}
+}
+
+// jeder FFA-Pilot bekommt ein eigenes Team (4 ... 17)
+int function WS_NextFfaTeam()
+{
+	int team = file.nextFfaTeam
+	file.nextFfaTeam++
+	if ( file.nextFfaTeam > 17 )
+		file.nextFfaTeam = 4
+	return team
+}
+
+int function WS_CountWarPilots()
+{
+	// Piloten zu Fuss + Titans, in denen ein Pilot sitzt
+	int n = 0
+	foreach ( entity npc in GetNPCArray() )
+	{
+		if ( !IsAlive( npc ) || npc.GetTeam() == WS_TEAM_PLAYER )
+			continue
+		string cls = npc.GetClassName()
+		if ( cls == "npc_pilot_elite" || cls == "npc_titan" )
+			n++
+	}
+	return n
+}
+
+void function WS_SpawnWarPilot( vector origin, vector angles, int team, int level, string callsign )
+{
+	if ( callsign == "" )
+		callsign = WS_PILOT_CALLSIGNS[ RandomInt( WS_PILOT_CALLSIGNS.len() ) ]
+
+	entity pilot = CreateElitePilot( team, origin, angles )
+	DispatchSpawn( pilot )
+
+	foreach ( entity weapon in pilot.GetMainWeapons() )
+		pilot.TakeWeapon( weapon.GetWeaponClassName() )
+	string w = WS_PILOT_WEAPONS[ RandomInt( WS_PILOT_WEAPONS.len() ) ]
+	pilot.GiveWeapon( w )
+	pilot.SetActiveWeaponByName( w )
+
+	pilot.SetTitle( callsign )
+	WS_ShowEnemyOnMinimap( pilot )
+
+	thread WS_WarPilotBrain( pilot, callsign, level )
+}
+
+// sucht das naechste Ziel: im FFA jeder andere, sonst die Spieler
+entity function WS_WarFindTarget( entity me )
+{
+	if ( !file.ffa )
+		return WS_GetClosestAlivePlayer( me.GetOrigin() )
+
+	entity best = null
+	float bestDist = 999999999.0
+	array<entity> candidates = GetPlayerArray()
+	candidates.extend( GetNPCArray() )
+	foreach ( entity other in candidates )
+	{
+		if ( other == me || !IsAlive( other ) || other.GetTeam() == me.GetTeam() )
+			continue
+		if ( other.IsNPC() && !WS_IsCombatNPC( other ) )
+			continue
+		float d = DistanceSqr( other.GetOrigin(), me.GetOrigin() )
+		if ( d < bestDist )
+		{
+			bestDist = d
+			best = other
+		}
+	}
+	return best
+}
+
+void function WS_WarPilotBrain( entity pilot, string callsign, int level )
+{
+	pilot.EndSignal( "OnDeath" )
+	pilot.EndSignal( "OnDestroy" )
+	svGlobal.levelEnt.EndSignal( "GameStateChanged" )
+
+	// Titan wird mit der Zeit "aufgeladen" (spaeter in der Runde schneller)
+	float buildTime = RandomFloatRange( 25.0, 45.0 ) - level * 2.0
+	if ( buildTime < 10.0 )
+		buildTime = 10.0
+	float titanReadyAt = Time() + buildTime
+
+	while ( true )
+	{
+		entity target = WS_WarFindTarget( pilot )
+		if ( IsValid( target ) )
+		{
+			pilot.AssaultPoint( target.GetOrigin() )
+			pilot.AssaultSetGoalRadius( 600 )
+		}
+
+		if ( Time() >= titanReadyAt )
+		{
+			waitthread WS_WarPilotCallTitan( pilot, callsign, level )
+			// hat nicht geklappt (kein Platz / Titan sofort zerstoert) -> spaeter nochmal
+			titanReadyAt = Time() + 20.0
+		}
+
+		wait RandomFloatRange( 2.0, 4.0 )
+	}
+}
+
+void function WS_WarPilotCallTitan( entity pilot, string callsign, int level )
+{
+	pilot.EndSignal( "OnDeath" )
+	pilot.EndSignal( "OnDestroy" )
+
+	array<entity> points = WS_GetTitanSpawns()
+	if ( points.len() == 0 )
+		return
+	entity node = WS_PickNode( points, pilot.GetOrigin(), 0.0, 1200.0 )
+
+	string aiSettings = WS_ALLY_TITAN_AISETTINGS[ RandomInt( WS_ALLY_TITAN_AISETTINGS.len() ) ]
+	string setFile = expect string( Dev_GetAISettingByKeyField_Global( aiSettings, "npc_titan_player_settings" ) )
+
+	entity titan = CreateNPCTitan( setFile, pilot.GetTeam(), node.GetOrigin(), node.GetAngles() )
+	SetSpawnOption_Titanfall( titan )
+	SetSpawnOption_Warpfall( titan )
+	SetSpawnOption_AISettings( titan, aiSettings )
+	DispatchSpawn( titan )
+
+	string titanName = WS_TitanDisplayName( setFile )
+	titan.SetTitle( callsign + " (" + titanName + ")" )
+	WS_ShowEnemyOnMinimap( titan )
+
+	if ( file.allOnYou )
+	{
+		foreach ( entity player in GetPlayerArray() )
+			NSSendInfoMessageToPlayer( player, callsign + " #WS_CALLS_TITAN" )
+	}
+
+	// Pilot rennt zum Titan und steigt ein
+	titan.EndSignal( "OnDeath" )
+	titan.EndSignal( "OnDestroy" )
+	wait 4.0 // Titanfall abwarten
+	float giveUp = Time() + 12.0
+	while ( Time() < giveUp )
+	{
+		pilot.AssaultPoint( titan.GetOrigin() )
+		pilot.AssaultSetGoalRadius( 64 )
+		if ( Distance( pilot.GetOrigin(), titan.GetOrigin() ) < 260.0 )
+			break
+		wait 0.3
+	}
+
+	// einsteigen: Titan uebernimmt (zuerst starten, dann Pilot entfernen -
+	// das Entfernen beendet diesen Thread)
+	thread WS_WarTitanBrain( titan, callsign, level )
+	pilot.Destroy()
+}
+
+void function WS_WarTitanBrain( entity titan, string callsign, int level )
+{
+	// stirbt der Titan, steigt der Pilot aus und kaempft weiter
+	AddEntityCallback_OnKilled( titan,
+		void function( entity t, var damageInfo ) : ( callsign, level )
+		{
+			if ( GetGameState() != eGameState.Playing )
+				return
+			vector pos = t.GetOrigin() + < RandomFloatRange( -150.0, 150.0 ), RandomFloatRange( -150.0, 150.0 ), 32 >
+			thread WS_SpawnWarPilot( pos, < 0, RandomFloat( 360.0 ), 0 >, t.GetTeam(), level, callsign )
+		}
+	)
+
+	titan.EndSignal( "OnDeath" )
+	titan.EndSignal( "OnDestroy" )
+	svGlobal.levelEnt.EndSignal( "GameStateChanged" )
+
+	while ( true )
+	{
+		entity target = WS_WarFindTarget( titan )
+		if ( IsValid( target ) )
+		{
+			titan.AssaultPoint( target.GetOrigin() )
+			titan.AssaultSetGoalRadius( 1200 )
+		}
+		wait RandomFloatRange( 3.0, 6.0 )
+	}
+}
+
 bool function WS_IsBossWave( int wave )
 {
 	if ( file.endless )
@@ -818,8 +1084,9 @@ void function WS_UpdatePending()
 int function WS_CountAliveEnemies()
 {
 	array<entity> alive
-	foreach ( entity npc in GetNPCArrayOfTeam( WS_TEAM_ENEMY ) )
-		if ( IsAlive( npc ) && WS_IsCombatNPC( npc ) )
+	array<entity> candidates = file.ffa ? GetNPCArray() : GetNPCArrayOfTeam( WS_TEAM_ENEMY )
+	foreach ( entity npc in candidates )
+		if ( IsAlive( npc ) && npc.GetTeam() != WS_TEAM_PLAYER && WS_IsCombatNPC( npc ) )
 			alive.append( npc )
 	file.enemies = alive
 	return alive.len()
@@ -1832,7 +2099,7 @@ void function WS_GameOver()
 	svGlobal.levelEnt.EndSignal( "GameStateChanged" )
 
 	int reached = file.currentWave
-	string unit = file.chaos ? "#WS_LEVEL " : "#WS_WAVE "
+	string unit = ( file.chaos || file.pilotWar ) ? "#WS_LEVEL " : "#WS_WAVE "
 	if ( file.bossRush )
 		unit = "Boss "
 	WS_SetStatus( "GAME OVER", unit + reached )
@@ -1843,7 +2110,7 @@ void function WS_GameOver()
 
 void function WS_OnNPCKilled( entity victim, entity attacker, var damageInfo )
 {
-	if ( !IsValid( attacker ) || victim.GetTeam() != WS_TEAM_ENEMY )
+	if ( !IsValid( attacker ) || victim.GetTeam() == WS_TEAM_PLAYER )
 		return
 
 	entity player = attacker
@@ -1868,6 +2135,8 @@ void function WS_OnNPCKilled( entity victim, entity attacker, var damageInfo )
 		points = 10
 
 	player.AddToPlayerGameStat( PGS_ASSAULT_SCORE, points )
+	if ( cls == "npc_pilot_elite" )
+		file.playerKills++
 }
 
 // =====================================================================

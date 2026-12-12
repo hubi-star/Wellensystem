@@ -1,6 +1,7 @@
 # Erzeugt keyvalues/playlists_v2.txt fuer alle Wellensystem-Modi
 import sys
-MODES = ["wellen", "wellen10", "dauerangriff", "titanansturm", "bossrush", "pilotenjagd", "einzelkaempfer"]
+MODES = ["wellen", "wellen10", "dauerangriff", "titanansturm", "bossrush", "pilotenjagd", "einzelkaempfer", "allegegenalle", "alleaufdich"]
+MAX_TEAMS = { "allegegenalle": 16 } # jeder NPC-Pilot ein eigenes Team
 MAPS = """mp_forwardbase_kodai mp_grave mp_homestead mp_thaw mp_black_water_canal mp_eden mp_drydock mp_crashsite3 mp_complex3 mp_angel_city mp_colony02 mp_glitch mp_relic02 mp_wargames mp_rise mp_lf_stacks mp_lf_deck mp_lf_meadow mp_lf_traffic mp_lf_township mp_lf_uma""".split()
 def gm(m):
     return f"""		{m}
@@ -14,7 +15,7 @@ def gm(m):
 				hint #PL_{m}_desc
 				abbreviation #PL_{m}_abbr
 				max_players 4
-				max_teams 2
+				max_teams {MAX_TEAMS.get(m, 2)}
 				classic_mp 1
 				timelimit 120
 				scorelimit 100000

@@ -34,6 +34,9 @@ SPIELEN
        - Boss-Rush                      (ein Boss nach dem anderen, jeder staerker)
        - Pilotenjagd                    (nur schnelle Elite-Piloten jagen dich)
        - Einzelkaempfer                 (Dauerangriff ohne Verstaerkung, 1 Leben)
+       - Alle gegen Alle                (KI-Piloten kaempfen jeder gegen jeden, rufen
+                                         eigene Titans und steigen selbst ein)
+       - Alle auf dich                  (alle KI-Piloten jagen dich, mit eigenen Titans)
   4. Eine Karte mit KI-Unterstuetzung waehlen (alle Karten, auf denen Attrition
      laeuft, z. B. Homestead, Angel City, Eden, Drydock, Rise ...)
   5. Starten

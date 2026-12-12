@@ -7,6 +7,8 @@
 //   "bossrush"       -> Boss-Rush
 //   "pilotenjagd"    -> Pilotenjagd
 //   "einzelkaempfer" -> Einzelkaempfer
+//   "allegegenalle"  -> Alle gegen Alle (NPC-Piloten mit eigenen Titans, jeder gegen jeden)
+//   "alleaufdich"    -> Alle auf dich (NPC-Piloten mit eigenen Titans jagen dich)
 
 global function Sh_GamemodeWellen_Init
 
@@ -17,6 +19,8 @@ global const string GAMEMODE_TITANANSTURM = "titanansturm"
 global const string GAMEMODE_BOSSRUSH = "bossrush"
 global const string GAMEMODE_PILOTENJAGD = "pilotenjagd"
 global const string GAMEMODE_EINZELKAEMPFER = "einzelkaempfer"
+global const string GAMEMODE_ALLEGEGENALLE = "allegegenalle"
+global const string GAMEMODE_ALLEAUFDICH = "alleaufdich"
 
 void function Sh_GamemodeWellen_Init()
 {
@@ -32,6 +36,8 @@ void function CreateGamemodesWellen()
 	CreateOneWellenMode( GAMEMODE_BOSSRUSH, "#GAMEMODE_BOSSRUSH", "#PL_bossrush_desc", [ 220, 40, 40, 255 ] )
 	CreateOneWellenMode( GAMEMODE_PILOTENJAGD, "#GAMEMODE_PILOTENJAGD", "#PL_pilotenjagd_desc", [ 60, 160, 230, 255 ] )
 	CreateOneWellenMode( GAMEMODE_EINZELKAEMPFER, "#GAMEMODE_EINZELKAEMPFER", "#PL_einzelkaempfer_desc", [ 150, 150, 150, 255 ] )
+	CreateOneWellenMode( GAMEMODE_ALLEGEGENALLE, "#GAMEMODE_ALLEGEGENALLE", "#PL_allegegenalle_desc", [ 180, 90, 220, 255 ] )
+	CreateOneWellenMode( GAMEMODE_ALLEAUFDICH, "#GAMEMODE_ALLEAUFDICH", "#PL_alleaufdich_desc", [ 230, 50, 120, 255 ] )
 
 	// Einstellungen im Private-Match-Menue ("Match-Einstellungen")
 	array<string> onOff = [ "#WS_SETTING_OFF", "#WS_SETTING_ON" ]

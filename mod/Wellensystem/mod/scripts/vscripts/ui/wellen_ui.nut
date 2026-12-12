@@ -10,4 +10,6 @@ void function WellenUI_Init()
 	NSSetModeCategory( "bossrush", eModeMenuModeCategory.PVE )
 	NSSetModeCategory( "pilotenjagd", eModeMenuModeCategory.PVE )
 	NSSetModeCategory( "einzelkaempfer", eModeMenuModeCategory.PVE )
+	NSSetModeCategory( "allegegenalle", eModeMenuModeCategory.PVE )
+	NSSetModeCategory( "alleaufdich", eModeMenuModeCategory.PVE )
 }

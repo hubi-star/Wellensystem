@@ -152,6 +152,23 @@ T = {
 "WELLEN_SETTING_START_TITAN": ("Mit Titan starten", "Start with titan"),
 "WELLEN_SETTING_START_LOADOUT": ("Start-Loadout", "Starting loadout"),
 "WS_KIT_STANDARD": ("Standard (Monarch)", "Default (Monarch)"),
+# --- Piloten-Krieg (v2.2)
+"PL_allegegenalle": ("Alle gegen Alle", "Free-for-All"),
+"PL_allegegenalle_lobby": ("Alle gegen Alle Lobby", "Free-for-All Lobby"),
+"PL_allegegenalle_desc": ("Jeder gegen jeden: KI-Piloten kämpfen gegeneinander und gegen dich, rufen eigene Titans und steigen selbst ein.", "Everyone against everyone: AI pilots fight each other and you, call in their own titans and embark on their own."),
+"PL_allegegenalle_abbr": ("AGA", "FFA"),
+"GAMEMODE_ALLEGEGENALLE": ("Alle gegen Alle", "Free-for-All"),
+"PL_alleaufdich": ("Alle auf dich", "All on You"),
+"PL_alleaufdich_lobby": ("Alle auf dich Lobby", "All on You Lobby"),
+"PL_alleaufdich_desc": ("Alle KI-Piloten jagen nur dich - und rufen dabei ihre eigenen Titans. Du startest mit Titan.", "All AI pilots hunt only you - calling in their own titans. You start with a titan."),
+"PL_alleaufdich_abbr": ("AAD", "AOY"),
+"GAMEMODE_ALLEAUFDICH": ("Alle auf dich", "All on You"),
+"WS_FFA_CAPS": ("ALLE GEGEN ALLE", "FREE-FOR-ALL"),
+"WS_FFA_DESC": ("Jeder gegen jeden - die Piloten rufen ihre eigenen Titans!", "Everyone against everyone - the pilots call in their own titans!"),
+"WS_ALLONYOU_CAPS": ("ALLE AUF DICH", "ALL ON YOU"),
+"WS_ALLONYOU_DESC": ("Alle Piloten jagen dich - und sie haben Titans!", "Every pilot is hunting you - and they have titans!"),
+"WS_PILOTS_STRONGER": ("Mehr Piloten, schnellere Titans!", "More pilots, faster titans!"),
+"WS_CALLS_TITAN": ("ruft seinen Titan!", "is calling in their titan!"),
 }
 LANGS = ["english","german","french","italian","spanish","mspanish","portuguese","russian","polish","japanese","tchinese"]
 out = sys.argv[1]

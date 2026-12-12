@@ -1,0 +1,118 @@
+WELLENSYSTEM - Northstar-Mod fuer Titanfall 2
+=============================================
+
+VORAUSSETZUNG
+  Titanfall 2 + Northstar (z. B. ueber den Mod-Manager "FlightCore" installieren).
+
+INSTALLATION / UPDATE
+  Windows: install.bat doppelklicken.
+  Linux:   "Wellensystem-installieren.desktop" doppelklicken
+           (oder install.sh doppelklicken bzw. im Terminal: bash install.sh).
+           Es oeffnet sich automatisch ein Terminal-Fenster mit allen Meldungen.
+           Beim ersten Mal fragt der Dateimanager evtl. nach:
+             GNOME/Nautilus: Rechtsklick -> "Start erlauben" / "Als Programm ausfuehren"
+             KDE/Dolphin:    "Ausfuehren" bestaetigen
+  Wird Titanfall 2 nicht gefunden, fragt der Installer nach dem Ordner
+  (das ist der Ordner, in dem Titanfall2.exe liegt).
+
+  UPDATE: Einfach die neue Version entpacken und den Installer erneut starten.
+  Die alte Version wird automatisch geloescht und durch die neue ersetzt.
+  Danach Titanfall 2 komplett neu starten.
+
+  Deinstallieren: install.bat -Uninstall   bzw.   bash install.sh --uninstall
+
+SPIELEN
+  1. Titanfall 2 mit Northstar starten
+  2. "Private Match erstellen"
+  3. Modus waehlen:
+       - Wellensystem: Endlos           (immer schwerer, alle 10 Wellen ein Boss)
+       - Wellensystem: 10 Wellen + Boss (am Ende ein Boss-Titan)
+       - Dauerangriff                   (keine Wellen, keine Pausen: Gegner kommen
+                                         staendig zu zufaelligen Zeiten, alle 45 s
+                                         wird es haerter, alle 5 Stufen ein Boss)
+       - Titan-Ansturm                  (du startest im Titan, nur feindliche Titans)
+       - Boss-Rush                      (ein Boss nach dem anderen, jeder staerker)
+       - Pilotenjagd                    (nur schnelle Elite-Piloten jagen dich)
+       - Einzelkaempfer                 (Dauerangriff ohne Verstaerkung, 1 Leben)
+  4. Eine Karte mit KI-Unterstuetzung waehlen (alle Karten, auf denen Attrition
+     laeuft, z. B. Homestead, Angel City, Eden, Drydock, Rise ...)
+  5. Starten
+
+WAS PASSIERT
+  - Gegnerische Titans tragen ebenfalls den Namen ihres Loadouts,
+    der Boss heisst z. B. "BOSS - Scorch".
+  - Wellen: Grunts (Drop Pods + Dropships), ab Welle 3 Spectres, ab 4 Reaper,
+    ab 5 Stalker. Feindliche Titans (per Titanfall) schon ab Welle 3,
+    jede zweite Welle einer mehr (bis 5).
+  - DAUERANGRIFF - DU KANNST SELBST DER BOSS SEIN: Bei jeder Boss-Stufe
+    (5, 10, 15 ...) erscheint links "Selbst der BOSS sein?". 10 Sekunden
+    Zeit: Taste 1 = Ja -> du faellst mit Titanfall-Cutscene im Cockpit als
+    Boss-Titan (dein F1-Loadout) herunter. Panzerung waechst mit der
+    Stufe: Stufe 5 = 3x, 10 = 4x, 15 = 5x, 20 = 6x (gilt auch fuer den NPC-Boss).
+    Nichts gedrueckt oder Taste 2 -> ein verbuendeter NPC-Boss landet.
+  - SUPER-BATTERIE (alle Modi): Stirbt ein Boss, laesst er eine doppelt so
+    grosse Super-Batterie fallen. Klaust du einem Boss per Rodeo die
+    Batterie, ist auch diese eine Super-Batterie. In einen Titan gesteckt:
+    volle Huelle, volles Schild, voller Core und 8 Sekunden unverwundbar.
+  - BATTERIEN (alle Modi): etwa alle 35-70 Sekunden taucht irgendwo in
+    deiner Naehe eine Titan-Batterie auf (Minimap + Meldung). Max. 3
+    gleichzeitig, nach 2 Minuten verschwinden sie wieder.
+  - Selten: BATTERIEDIEBE (Elite-Piloten). Sie rennen zu deinem Titan und
+    klauen die Batterie (Schild weg, ca. 20 % Huelle weg). Erledige sie,
+    dann lassen sie die Batterie fallen und du holst sie dir zurueck.
+  - Verstaerkung gleicht aus: Hat der Gegner mehr Titans als ihr, fallen
+    weitere verbuendete Titans (mindestens immer einer, bis zu 5).
+    Dropships mit Grunts kommen waehrend der Welle regelmaessig nach.
+  - Backup jede Welle automatisch: Dropship mit verbuendeten Grunts +
+    verbuendeter KI-Titan mit zufaelligem Loadout. Er heisst so wie sein
+    Loadout (Ion, Scorch, Ronin, Northstar, Tone, Legion oder Monarch).
+    Ist er zerstoert, kommt in der naechsten Welle ein neuer.
+  - Dein Titan: immer Vanguard/Monarch (BT-Stil, per Chat-Befehl umruestbar). Er muss wie im normalen
+    Multiplayer ueber die Titan-Leiste verdient werden. Explodiert er,
+    musst du die Leiste wieder fuellen.
+
+TITAN-LOADOUTS WIE IM SINGLEPLAYER
+  Am einfachsten: F1 druecken -> links erscheint ein Menue mit allen
+  Loadouts -> mit den Tasten 1 bis 8 auswaehlen.
+
+  Alternativ per Chat-Befehl:
+  Chat oeffnen und eintippen:
+    !loadouts    -> Liste anzeigen
+    !expedition  BT wie im Singleplayer (XO-16, Multi-Ziel-Raketen, Vortex, Elektro-Rauch, Burst Core)
+    !ion         Splitter-Gewehr, Laserschuss, Vortex, Laser-Stolperdraht, Laserkern
+    !scorch      T-203 Thermit, Feuerwand, Hitzeschild, Brandfalle, Flammenkern
+    !ronin       Leadwall, Bogenwelle, Schwertblock, Phase-Dash, Schwertkern
+    !northstar   Plasma-Railgun, Clusterrakete, Fessel-Falle, Schweben, Flugkern
+    !tone        40mm, Tracker-Raketen, Partikelwand, Sonar, Salvenkern
+    !legion      Predator Cannon, Power Shot, Waffenschild, Munitionswechsel, Smart Core
+    !brute       Quad-Raketenwerfer (nur aus dem Singleplayer), Multi-Raketen, Vortex, Schweben (Taste G), Salvenkern
+  Im Titan wird sofort gewechselt (8 s Abklingzeit), sonst beim naechsten
+  Einsteigen. Das Aussehen bleibt Monarch. Brute ist eine eigene
+  Zusammenstellung, weil es im Multiplayer kein Brute-Set gibt.
+
+EINSTELLUNGEN (Private Match -> Match-Einstellungen)
+  Wellensystem:
+    Leben (0 = unendlich)            Standard 5  (Dauerangriff: keine, Einzelkaempfer: 1)
+    Gegner-Staerke in Prozent        Standard 100
+    Pause zwischen Wellen (s)        Standard 10
+  Wellensystem: Features (An/Aus):
+    Batteriediebe, Zufaellige Batterien, Verstaerkung, Frage "Selbst Boss sein",
+    Loadout-Wechsel (F1 / Chat)
+  Wellensystem: Gegner-Mengen:
+    Max. Gegner gleichzeitig         Standard 32
+    Gegner-Titans in Prozent         Standard 100 (0 = keine, 200 = doppelt so viele)
+    Batterie ca. alle X Sekunden     Standard 50
+  Wellensystem: Tempo (Dauerangriff, Titan-Ansturm, Pilotenjagd, Einzelkaempfer):
+    Sekunden pro Stufe               Standard 45
+    Boss alle X Stufen               Standard 5
+  Wellensystem: Startausruestung:
+    Mit Titan starten                Standard Aus (Titan-Ansturm: immer an)
+    Start-Loadout                    Standard Monarch (oder Ion, Scorch, Brute ...)
+
+SPRACHE
+  Deutsch oder Englisch - automatisch nach der Spielsprache von Titanfall 2.
+  (Deutsch, wenn das Spiel auf Deutsch steht, sonst Englisch.)
+
+FEHLER?
+  Northstar-Log liegt in  Titanfall2/R2Northstar/logs/
+  Zeilen mit "[Wellensystem]" oder "SCRIPT ERROR" bitte an Claude schicken.

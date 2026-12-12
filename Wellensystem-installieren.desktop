@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wellensystem installieren
+Comment=Installiert/aktualisiert die Wellensystem-Mod fuer Titanfall 2 (Northstar)
+Exec=bash -c 'cd "$(dirname "$1")" && WS_IN_TERMINAL=1 bash ./install.sh' _ %k
+Terminal=true
+Icon=utilities-terminal
+Categories=Game;

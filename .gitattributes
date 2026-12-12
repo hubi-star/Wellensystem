@@ -1,0 +1,6 @@
+*.sh text eol=lf
+*.desktop text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+mod/Wellensystem/mod/resource/*.txt binary
+*.png binary

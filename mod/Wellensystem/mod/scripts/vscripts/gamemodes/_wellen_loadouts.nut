@@ -1,0 +1,350 @@
+// Wellensystem - Singleplayer-artiger Loadout-Wechsel fuer den eigenen Titan
+// Taste F1 -> Menue, Auswahl mit 1-8.
+// Chat-Befehle:  !loadouts  (Liste)   !ion  !scorch  !ronin  !northstar
+//                !tone  !legion  !expedition  !brute
+// Wie im Singleplayer: Waffe, Ordnance, Defensive, Utility, Core und Nahkampf
+// werden getauscht. Das Aussehen des Titans (Monarch) bleibt gleich.
+
+global function WellenLoadouts_Init
+global function WellenLoadouts_SetWantedIndex
+
+const float WS_LOADOUT_COOLDOWN = 8.0
+
+struct WS_TitanKit
+{
+	string id
+	string displayName
+	string primary
+	string ordnance   // OFFHAND_ORDNANCE  (rechts)
+	string defensive  // OFFHAND_SPECIAL   (links)
+	string utility    // OFFHAND_TITAN_CENTER
+	string core       // OFFHAND_EQUIPMENT
+	string melee      // OFFHAND_MELEE
+}
+
+struct
+{
+	array<WS_TitanKit> kits
+	table<entity, string> wantedKit
+	table<entity, float> lastSwitch
+	table<entity, float> menuOpenUntil
+	table<string, string> fallback // Ersatz, falls eine (Singleplayer-)Waffe im MP nicht geht
+} file
+
+void function WellenLoadouts_Init()
+{
+	// Expedition wie BT im Singleplayer: XO-16, Multi-Ziel-Raketen, Vortex, Elektro-Rauch, Burst Core
+	WS_AddKit( "expedition", "#WS_KIT_EXPEDITION", "mp_titanweapon_xo16_shorty", "mp_titanweapon_shoulder_rockets", "mp_titanweapon_vortex_shield", "mp_titanability_smoke", "mp_titancore_amp_core", "melee_titan_punch_vanguard" )
+	WS_AddKit( "ion", "#WS_KIT_ION", "mp_titanweapon_particle_accelerator", "mp_titanweapon_laser_lite", "mp_titanweapon_vortex_shield_ion", "mp_titanability_laser_trip", "mp_titancore_laser_cannon", "melee_titan_punch_ion" )
+	WS_AddKit( "scorch", "#WS_KIT_SCORCH", "mp_titanweapon_meteor", "mp_titanweapon_flame_wall", "mp_titanweapon_heat_shield", "mp_titanability_slow_trap", "mp_titancore_flame_wave", "melee_titan_punch_scorch" )
+	WS_AddKit( "ronin", "#WS_KIT_RONIN", "mp_titanweapon_leadwall", "mp_titanweapon_arc_wave", "mp_titanability_basic_block", "mp_titanability_phase_dash", "mp_titancore_shift_core", "melee_titan_sword" )
+	WS_AddKit( "northstar", "#WS_KIT_NORTHSTAR", "mp_titanweapon_sniper", "mp_titanweapon_dumbfire_rockets", "mp_titanability_tether_trap", "mp_titanability_hover", "mp_titancore_flight_core", "melee_titan_punch_northstar" )
+	WS_AddKit( "tone", "#WS_KIT_TONE", "mp_titanweapon_sticky_40mm", "mp_titanweapon_tracker_rockets", "mp_titanability_particle_wall", "mp_titanability_sonar_pulse", "mp_titancore_salvo_core", "melee_titan_punch_tone" )
+	WS_AddKit( "legion", "#WS_KIT_LEGION", "mp_titanweapon_predator_cannon", "mp_titanability_power_shot", "mp_titanability_gun_shield", "mp_titanability_ammo_swap", "mp_titancore_siege_mode", "melee_titan_punch_legion" )
+	WS_AddKit( "brute", "#WS_KIT_BRUTE", "mp_titanweapon_rocketeer_rocketstream", "mp_titanweapon_shoulder_rockets", "mp_titanweapon_vortex_shield", "mp_titanability_hover", "mp_titancore_salvo_core", "melee_titan_punch_vanguard" ) // Brute wie im SP: Schweben auf G, Salvenkern
+
+	file.fallback[ "mp_titanweapon_xo16_shorty" ] <- "mp_titanweapon_xo16_vanguard"
+	file.fallback[ "mp_titanweapon_rocketeer_rocketstream" ] <- "mp_titanweapon_xo16_vanguard"
+	file.fallback[ "mp_titanweapon_shoulder_rockets" ] <- "mp_titanweapon_salvo_rockets"
+	file.fallback[ "mp_titanweapon_vortex_shield" ] <- "mp_titanweapon_vortex_shield_ion"
+	file.fallback[ "mp_titanability_smoke" ] <- "mp_titanability_rearm"
+	file.fallback[ "mp_titancore_amp_core" ] <- "mp_titancore_upgrade"
+	file.fallback[ "mp_titancore_flight_core" ] <- "mp_titancore_salvo_core"
+	file.fallback[ "melee_titan_sword" ] <- "melee_titan_punch_vanguard"
+
+	AddCallback_OnReceivedSayTextMessage( WS_OnChatMessage )
+	AddClientCommandCallback( "wellen_loadoutmenu", WS_ClientCommand_LoadoutMenu )
+	AddCallback_OnPilotBecomesTitan( WS_OnPilotBecomesTitan )
+	AddCallback_OnClientDisconnected( WS_LoadoutsOnDisconnect )
+}
+
+void function WS_AddKit( string id, string displayName, string primary, string ordnance, string defensive, string utility, string core, string melee )
+{
+	WS_TitanKit kit
+	kit.id = id
+	kit.displayName = displayName
+	kit.primary = primary
+	kit.ordnance = ordnance
+	kit.defensive = defensive
+	kit.utility = utility
+	kit.core = core
+	kit.melee = melee
+	file.kits.append( kit )
+}
+
+void function WS_LoadoutsOnDisconnect( entity player )
+{
+	if ( player in file.wantedKit )
+		delete file.wantedKit[ player ]
+	if ( player in file.lastSwitch )
+		delete file.lastSwitch[ player ]
+	if ( player in file.menuOpenUntil )
+		delete file.menuOpenUntil[ player ]
+}
+
+// =====================================================================
+// Taste F1: Auswahlmenue (Auswahl mit den Zifferntasten 1-8)
+// =====================================================================
+
+const float WS_MENU_DURATION = 8.0
+
+bool function WS_ClientCommand_LoadoutMenu( entity player, array<string> args )
+{
+	if ( !IsValid( player ) || !WS_LoadoutSwitchEnabled() )
+		return true
+
+	if ( player in file.menuOpenUntil && Time() < file.menuOpenUntil[ player ] )
+		return true // Menue ist schon offen
+
+	thread WS_LoadoutMenuThread( player )
+	return true
+}
+
+void function WS_LoadoutMenuThread( entity player )
+{
+	player.EndSignal( "OnDestroy" )
+
+	float endTime = Time() + WS_MENU_DURATION + 1.0
+	file.menuOpenUntil[ player ] <- endTime
+
+	array<string> names
+	foreach ( WS_TitanKit kit in file.kits )
+		names.append( kit.displayName )
+
+	NSCreatePollOnPlayer( player, "#WS_LOADOUT_MENU", names, WS_MENU_DURATION )
+
+	while ( Time() < endTime )
+	{
+		int choice = NSGetPlayerResponse( player )
+		if ( choice >= 0 && choice < file.kits.len() )
+		{
+			file.menuOpenUntil[ player ] <- 0.0
+			WS_RequestKit( player, file.kits[ choice ] )
+			return
+		}
+		wait 0.1
+	}
+
+	file.menuOpenUntil[ player ] <- 0.0
+}
+
+// =====================================================================
+// Chat
+// =====================================================================
+
+// Start-Loadout (Einstellung): wird beim ersten Einsteigen angelegt
+void function WellenLoadouts_SetWantedIndex( entity player, int index )
+{
+	if ( index < 0 || index >= file.kits.len() )
+		return
+	file.wantedKit[ player ] <- file.kits[ index ].id
+}
+
+// Einstellung "Loadout-Wechsel (F1/Chat)" an/aus
+bool function WS_LoadoutSwitchEnabled()
+{
+	return GetCurrentPlaylistVarInt( "wellen_f1menue", 1 ) != 0
+}
+
+ClServer_MessageStruct function WS_OnChatMessage( ClServer_MessageStruct msg )
+{
+	if ( !WS_LoadoutSwitchEnabled() )
+		return msg
+
+	string text = msg.message.tolower()
+	if ( text.len() < 2 || text.slice( 0, 1 ) != "!" )
+		return msg
+
+	array<string> parts = split( text.slice( 1 ), " " )
+	if ( parts.len() == 0 )
+		return msg
+
+	string cmd = parts[ 0 ]
+	if ( cmd == "loadout" && parts.len() > 1 )
+		cmd = parts[ 1 ]
+
+	entity player = msg.player
+
+	if ( cmd == "loadouts" || cmd == "loadout" || cmd == "titan" )
+	{
+		msg.shouldBlock = true
+		WS_ShowKitList( player )
+		return msg
+	}
+
+	foreach ( WS_TitanKit kit in file.kits )
+	{
+		if ( kit.id != cmd )
+			continue
+
+		msg.shouldBlock = true
+		WS_RequestKit( player, kit )
+		return msg
+	}
+
+	return msg
+}
+
+void function WS_ShowKitList( entity player )
+{
+	string list = ""
+	foreach ( WS_TitanKit kit in file.kits )
+		list += "!" + kit.id + "  "
+
+	NSSendAnnouncementMessageToPlayer( player, "#WS_LOADOUTS_CAPS", "#WS_TYPE_IN_CHAT " + list, < 0.3, 0.7, 1.0 >, 1, ANNOUNCEMENT_STYLE_QUICK )
+	NSSendInfoMessageToPlayer( player, "#WS_OR_PRESS_F1" )
+}
+
+void function WS_RequestKit( entity player, WS_TitanKit kit )
+{
+	if ( !IsValid( player ) )
+		return
+
+	file.wantedKit[ player ] <- kit.id
+
+	if ( !IsAlive( player ) || !player.IsTitan() )
+	{
+		NSSendInfoMessageToPlayer( player, "#WS_LOADOUT_SAVED " + kit.displayName )
+		return
+	}
+
+	float last = ( player in file.lastSwitch ) ? file.lastSwitch[ player ] : -999.0
+	float remaining = WS_LOADOUT_COOLDOWN - ( Time() - last )
+	if ( remaining > 0 )
+	{
+		NSSendInfoMessageToPlayer( player, "#WS_LOADOUT_COOLDOWN " + string( int( remaining + 1 ) ) + "s" )
+		return
+	}
+
+	WS_ApplyKit( player, kit )
+}
+
+// =====================================================================
+// Anwenden
+// =====================================================================
+
+void function WS_OnPilotBecomesTitan( entity player, entity npcTitan )
+{
+	if ( !( player in file.wantedKit ) )
+		return
+	thread WS_ApplyWantedKitDelayed( player )
+}
+
+void function WS_ApplyWantedKitDelayed( entity player )
+{
+	player.EndSignal( "OnDestroy" )
+	player.EndSignal( "OnDeath" )
+	WaitFrame()
+
+	if ( !player.IsTitan() || !( player in file.wantedKit ) )
+		return
+
+	foreach ( WS_TitanKit kit in file.kits )
+	{
+		if ( kit.id == file.wantedKit[ player ] )
+		{
+			WS_ApplyKit( player, kit )
+			return
+		}
+	}
+}
+
+void function WS_ApplyKit( entity player, WS_TitanKit kit )
+{
+	file.lastSwitch[ player ] <- Time()
+
+	// alte Waffen weg
+	foreach ( entity weapon in player.GetMainWeapons() )
+		player.TakeWeaponNow( weapon.GetWeaponClassName() )
+
+	array<int> slots = [ OFFHAND_ORDNANCE, OFFHAND_SPECIAL, OFFHAND_TITAN_CENTER, OFFHAND_EQUIPMENT, OFFHAND_MELEE ]
+	foreach ( int slot in slots )
+	{
+		entity old = player.GetOffhandWeapon( slot )
+		if ( IsValid( old ) )
+			player.TakeOffhandWeapon( slot )
+	}
+
+	// neue Waffen geben (jede einzeln, damit ein Fehler nicht alles kaputt macht)
+	int failures = 0
+	string primaryGiven = kit.primary
+	if ( WS_TryGiveMain( player, kit.primary ) > 0 )
+	{
+		primaryGiven = WS_GetFallback( kit.primary )
+		failures += 1
+		if ( primaryGiven == "" || WS_TryGiveMain( player, primaryGiven ) > 0 )
+			primaryGiven = ""
+	}
+	failures += WS_TryGiveOffhandWithFallback( player, kit.ordnance, OFFHAND_ORDNANCE )
+	failures += WS_TryGiveOffhandWithFallback( player, kit.defensive, OFFHAND_SPECIAL )
+	failures += WS_TryGiveOffhandWithFallback( player, kit.utility, OFFHAND_TITAN_CENTER )
+	failures += WS_TryGiveOffhandWithFallback( player, kit.core, OFFHAND_EQUIPMENT )
+	if ( WS_TryGiveOffhand( player, kit.melee, OFFHAND_MELEE ) > 0 )
+	{
+		// Fallback: normaler Titan-Schlag
+		failures += WS_TryGiveOffhand( player, "melee_titan_punch_vanguard", OFFHAND_MELEE )
+	}
+
+	try
+	{
+		if ( primaryGiven != "" )
+			player.SetActiveWeaponByName( primaryGiven )
+	}
+	catch ( ex )
+	{
+	}
+
+	if ( failures > 0 )
+		NSSendInfoMessageToPlayer( player, "Loadout: " + kit.displayName + " - #WS_PARTIAL " + string( failures ) )
+	else
+		NSSendInfoMessageToPlayer( player, "Loadout: " + kit.displayName )
+
+	printt( "[Wellensystem] Loadout " + kit.id + " fuer " + player.GetPlayerName() + ", Fehler: " + string( failures ) )
+}
+
+string function WS_GetFallback( string weaponName )
+{
+	if ( weaponName in file.fallback )
+		return file.fallback[ weaponName ]
+	return ""
+}
+
+// gibt eine Offhand-Waffe; klappt das nicht, wird der Ersatz versucht
+// Rueckgabe: 0 = Original ok, 1 = Ersatz oder gar nichts
+int function WS_TryGiveOffhandWithFallback( entity player, string weaponName, int slot )
+{
+	if ( WS_TryGiveOffhand( player, weaponName, slot ) == 0 )
+		return 0
+	string fb = WS_GetFallback( weaponName )
+	if ( fb != "" )
+		WS_TryGiveOffhand( player, fb, slot )
+	return 1
+}
+
+int function WS_TryGiveMain( entity player, string weaponName )
+{
+	try
+	{
+		player.GiveWeapon( weaponName )
+		return 0
+	}
+	catch ( ex )
+	{
+		printt( "[Wellensystem] Waffe fehlgeschlagen: " + weaponName, ex )
+	}
+	return 1
+}
+
+int function WS_TryGiveOffhand( entity player, string weaponName, int slot )
+{
+	try
+	{
+		player.GiveOffhandWeapon( weaponName, slot )
+		return 0
+	}
+	catch ( ex )
+	{
+		printt( "[Wellensystem] Offhand fehlgeschlagen: " + weaponName + " (Slot " + string( slot ) + ")", ex )
+	}
+	return 1
+}

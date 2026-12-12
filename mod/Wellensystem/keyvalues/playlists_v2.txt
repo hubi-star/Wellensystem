@@ -1,0 +1,450 @@
+playlists
+{
+	Gamemodes
+	{
+		wellen
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_wellen
+				lobbytitle #PL_wellen_lobby
+				description #PL_wellen_desc
+				hint #PL_wellen_desc
+				abbreviation #PL_wellen_abbr
+				max_players 4
+				max_teams 2
+				classic_mp 1
+				timelimit 120
+				scorelimit 100000
+
+				gamemode_score_hint #PL_wellen_desc
+			}
+		}
+		wellen10
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_wellen10
+				lobbytitle #PL_wellen10_lobby
+				description #PL_wellen10_desc
+				hint #PL_wellen10_desc
+				abbreviation #PL_wellen10_abbr
+				max_players 4
+				max_teams 2
+				classic_mp 1
+				timelimit 120
+				scorelimit 100000
+
+				gamemode_score_hint #PL_wellen10_desc
+			}
+		}
+		dauerangriff
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_dauerangriff
+				lobbytitle #PL_dauerangriff_lobby
+				description #PL_dauerangriff_desc
+				hint #PL_dauerangriff_desc
+				abbreviation #PL_dauerangriff_abbr
+				max_players 4
+				max_teams 2
+				classic_mp 1
+				timelimit 120
+				scorelimit 100000
+
+				gamemode_score_hint #PL_dauerangriff_desc
+			}
+		}
+		titanansturm
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_titanansturm
+				lobbytitle #PL_titanansturm_lobby
+				description #PL_titanansturm_desc
+				hint #PL_titanansturm_desc
+				abbreviation #PL_titanansturm_abbr
+				max_players 4
+				max_teams 2
+				classic_mp 1
+				timelimit 120
+				scorelimit 100000
+
+				gamemode_score_hint #PL_titanansturm_desc
+			}
+		}
+		bossrush
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_bossrush
+				lobbytitle #PL_bossrush_lobby
+				description #PL_bossrush_desc
+				hint #PL_bossrush_desc
+				abbreviation #PL_bossrush_abbr
+				max_players 4
+				max_teams 2
+				classic_mp 1
+				timelimit 120
+				scorelimit 100000
+
+				gamemode_score_hint #PL_bossrush_desc
+			}
+		}
+		pilotenjagd
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_pilotenjagd
+				lobbytitle #PL_pilotenjagd_lobby
+				description #PL_pilotenjagd_desc
+				hint #PL_pilotenjagd_desc
+				abbreviation #PL_pilotenjagd_abbr
+				max_players 4
+				max_teams 2
+				classic_mp 1
+				timelimit 120
+				scorelimit 100000
+
+				gamemode_score_hint #PL_pilotenjagd_desc
+			}
+		}
+		einzelkaempfer
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_einzelkaempfer
+				lobbytitle #PL_einzelkaempfer_lobby
+				description #PL_einzelkaempfer_desc
+				hint #PL_einzelkaempfer_desc
+				abbreviation #PL_einzelkaempfer_abbr
+				max_players 4
+				max_teams 2
+				classic_mp 1
+				timelimit 120
+				scorelimit 100000
+
+				gamemode_score_hint #PL_einzelkaempfer_desc
+			}
+		}
+	}
+	Playlists
+	{
+		wellen
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_wellen
+				lobbytitle #PL_wellen_lobby
+				description #PL_wellen_desc
+				abbreviation #PL_wellen_abbr
+				image ps
+				mixtape_timeout 120
+				visible 0
+			}
+			gamemodes
+			{
+				wellen
+				{
+					maps
+					{
+						mp_forwardbase_kodai 1
+						mp_grave 1
+						mp_homestead 1
+						mp_thaw 1
+						mp_black_water_canal 1
+						mp_eden 1
+						mp_drydock 1
+						mp_crashsite3 1
+						mp_complex3 1
+						mp_angel_city 1
+						mp_colony02 1
+						mp_glitch 1
+						mp_relic02 1
+						mp_wargames 1
+						mp_rise 1
+						mp_lf_stacks 1
+						mp_lf_deck 1
+						mp_lf_meadow 1
+						mp_lf_traffic 1
+						mp_lf_township 1
+						mp_lf_uma 1
+					}
+				}
+			}
+		}
+		wellen10
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_wellen10
+				lobbytitle #PL_wellen10_lobby
+				description #PL_wellen10_desc
+				abbreviation #PL_wellen10_abbr
+				image ps
+				mixtape_timeout 120
+				visible 0
+			}
+			gamemodes
+			{
+				wellen10
+				{
+					maps
+					{
+						mp_forwardbase_kodai 1
+						mp_grave 1
+						mp_homestead 1
+						mp_thaw 1
+						mp_black_water_canal 1
+						mp_eden 1
+						mp_drydock 1
+						mp_crashsite3 1
+						mp_complex3 1
+						mp_angel_city 1
+						mp_colony02 1
+						mp_glitch 1
+						mp_relic02 1
+						mp_wargames 1
+						mp_rise 1
+						mp_lf_stacks 1
+						mp_lf_deck 1
+						mp_lf_meadow 1
+						mp_lf_traffic 1
+						mp_lf_township 1
+						mp_lf_uma 1
+					}
+				}
+			}
+		}
+		dauerangriff
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_dauerangriff
+				lobbytitle #PL_dauerangriff_lobby
+				description #PL_dauerangriff_desc
+				abbreviation #PL_dauerangriff_abbr
+				image ps
+				mixtape_timeout 120
+				visible 0
+			}
+			gamemodes
+			{
+				dauerangriff
+				{
+					maps
+					{
+						mp_forwardbase_kodai 1
+						mp_grave 1
+						mp_homestead 1
+						mp_thaw 1
+						mp_black_water_canal 1
+						mp_eden 1
+						mp_drydock 1
+						mp_crashsite3 1
+						mp_complex3 1
+						mp_angel_city 1
+						mp_colony02 1
+						mp_glitch 1
+						mp_relic02 1
+						mp_wargames 1
+						mp_rise 1
+						mp_lf_stacks 1
+						mp_lf_deck 1
+						mp_lf_meadow 1
+						mp_lf_traffic 1
+						mp_lf_township 1
+						mp_lf_uma 1
+					}
+				}
+			}
+		}
+		titanansturm
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_titanansturm
+				lobbytitle #PL_titanansturm_lobby
+				description #PL_titanansturm_desc
+				abbreviation #PL_titanansturm_abbr
+				image ps
+				mixtape_timeout 120
+				visible 0
+			}
+			gamemodes
+			{
+				titanansturm
+				{
+					maps
+					{
+						mp_forwardbase_kodai 1
+						mp_grave 1
+						mp_homestead 1
+						mp_thaw 1
+						mp_black_water_canal 1
+						mp_eden 1
+						mp_drydock 1
+						mp_crashsite3 1
+						mp_complex3 1
+						mp_angel_city 1
+						mp_colony02 1
+						mp_glitch 1
+						mp_relic02 1
+						mp_wargames 1
+						mp_rise 1
+						mp_lf_stacks 1
+						mp_lf_deck 1
+						mp_lf_meadow 1
+						mp_lf_traffic 1
+						mp_lf_township 1
+						mp_lf_uma 1
+					}
+				}
+			}
+		}
+		bossrush
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_bossrush
+				lobbytitle #PL_bossrush_lobby
+				description #PL_bossrush_desc
+				abbreviation #PL_bossrush_abbr
+				image ps
+				mixtape_timeout 120
+				visible 0
+			}
+			gamemodes
+			{
+				bossrush
+				{
+					maps
+					{
+						mp_forwardbase_kodai 1
+						mp_grave 1
+						mp_homestead 1
+						mp_thaw 1
+						mp_black_water_canal 1
+						mp_eden 1
+						mp_drydock 1
+						mp_crashsite3 1
+						mp_complex3 1
+						mp_angel_city 1
+						mp_colony02 1
+						mp_glitch 1
+						mp_relic02 1
+						mp_wargames 1
+						mp_rise 1
+						mp_lf_stacks 1
+						mp_lf_deck 1
+						mp_lf_meadow 1
+						mp_lf_traffic 1
+						mp_lf_township 1
+						mp_lf_uma 1
+					}
+				}
+			}
+		}
+		pilotenjagd
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_pilotenjagd
+				lobbytitle #PL_pilotenjagd_lobby
+				description #PL_pilotenjagd_desc
+				abbreviation #PL_pilotenjagd_abbr
+				image ps
+				mixtape_timeout 120
+				visible 0
+			}
+			gamemodes
+			{
+				pilotenjagd
+				{
+					maps
+					{
+						mp_forwardbase_kodai 1
+						mp_grave 1
+						mp_homestead 1
+						mp_thaw 1
+						mp_black_water_canal 1
+						mp_eden 1
+						mp_drydock 1
+						mp_crashsite3 1
+						mp_complex3 1
+						mp_angel_city 1
+						mp_colony02 1
+						mp_glitch 1
+						mp_relic02 1
+						mp_wargames 1
+						mp_rise 1
+						mp_lf_stacks 1
+						mp_lf_deck 1
+						mp_lf_meadow 1
+						mp_lf_traffic 1
+						mp_lf_township 1
+						mp_lf_uma 1
+					}
+				}
+			}
+		}
+		einzelkaempfer
+		{
+			inherit defaults
+			vars
+			{
+				name #PL_einzelkaempfer
+				lobbytitle #PL_einzelkaempfer_lobby
+				description #PL_einzelkaempfer_desc
+				abbreviation #PL_einzelkaempfer_abbr
+				image ps
+				mixtape_timeout 120
+				visible 0
+			}
+			gamemodes
+			{
+				einzelkaempfer
+				{
+					maps
+					{
+						mp_forwardbase_kodai 1
+						mp_grave 1
+						mp_homestead 1
+						mp_thaw 1
+						mp_black_water_canal 1
+						mp_eden 1
+						mp_drydock 1
+						mp_crashsite3 1
+						mp_complex3 1
+						mp_angel_city 1
+						mp_colony02 1
+						mp_glitch 1
+						mp_relic02 1
+						mp_wargames 1
+						mp_rise 1
+						mp_lf_stacks 1
+						mp_lf_deck 1
+						mp_lf_meadow 1
+						mp_lf_traffic 1
+						mp_lf_township 1
+						mp_lf_uma 1
+					}
+				}
+			}
+		}
+	}
+}

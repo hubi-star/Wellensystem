@@ -20,6 +20,24 @@ def gm(m):
 				timelimit 120
 				scorelimit 100000
 
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
+
 				gamemode_score_hint #PL_{m}_desc
 			}}
 		}}

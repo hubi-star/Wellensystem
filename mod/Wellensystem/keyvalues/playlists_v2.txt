@@ -18,6 +18,24 @@ playlists
 				timelimit 120
 				scorelimit 100000
 
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
+
 				gamemode_score_hint #PL_wellen_desc
 			}
 		}
@@ -36,6 +54,24 @@ playlists
 				classic_mp 1
 				timelimit 120
 				scorelimit 100000
+
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
 
 				gamemode_score_hint #PL_wellen10_desc
 			}
@@ -56,6 +92,24 @@ playlists
 				timelimit 120
 				scorelimit 100000
 
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
+
 				gamemode_score_hint #PL_dauerangriff_desc
 			}
 		}
@@ -74,6 +128,24 @@ playlists
 				classic_mp 1
 				timelimit 120
 				scorelimit 100000
+
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
 
 				gamemode_score_hint #PL_titanansturm_desc
 			}
@@ -94,6 +166,24 @@ playlists
 				timelimit 120
 				scorelimit 100000
 
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
+
 				gamemode_score_hint #PL_bossrush_desc
 			}
 		}
@@ -112,6 +202,24 @@ playlists
 				classic_mp 1
 				timelimit 120
 				scorelimit 100000
+
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
 
 				gamemode_score_hint #PL_pilotenjagd_desc
 			}
@@ -132,6 +240,24 @@ playlists
 				timelimit 120
 				scorelimit 100000
 
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
+
 				gamemode_score_hint #PL_einzelkaempfer_desc
 			}
 		}
@@ -151,6 +277,24 @@ playlists
 				timelimit 120
 				scorelimit 100000
 
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
+
 				gamemode_score_hint #PL_allegegenalle_desc
 			}
 		}
@@ -169,6 +313,24 @@ playlists
 				classic_mp 1
 				timelimit 120
 				scorelimit 100000
+
+				// Standardwerte der Wellensystem-Einstellungen (damit das Menue immer einen Wert findet)
+				wellen_leben 5
+				wellen_staerke 100
+				wellen_pause 10
+				wellen_diebe 1
+				wellen_batterien 1
+				wellen_verstaerkung 1
+				wellen_bossfrage 1
+				wellen_f1menue 1
+				wellen_max_gegner 32
+				wellen_titan_anteil 100
+				wellen_batterie_takt 50
+				wellen_stufe_zeit 45
+				wellen_boss_alle 5
+				wellen_start_titan 0
+				wellen_start_loadout 0
+				wellen_krieg_gegner 0
 
 				gamemode_score_hint #PL_alleaufdich_desc
 			}

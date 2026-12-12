@@ -98,7 +98,6 @@ EINSTELLUNGEN (Private Match -> Match-Einstellungen)
     Leben (0 = unendlich)            Standard 5  (Dauerangriff: keine, Einzelkaempfer: 1)
     Gegner-Staerke in Prozent        Standard 100
     Pause zwischen Wellen (s)        Standard 10
-  (Alle Einstellungen sind Zahlenfelder. Bei An/Aus: 1 = an, 0 = aus.)
   Wellensystem: Features (An/Aus):
     Batteriediebe, Zufaellige Batterien, Verstaerkung, Frage "Selbst Boss sein",
     Loadout-Wechsel (F1 / Chat)
@@ -110,13 +109,13 @@ EINSTELLUNGEN (Private Match -> Match-Einstellungen)
     Sekunden pro Stufe               Standard 45
     Boss alle X Stufen               Standard 5
   Wellensystem: Startausruestung:
-    Mit Titan starten                Standard 0 = aus (Titan-Ansturm: immer an)
-    Start-Loadout                    0 Monarch, 1 Expedition, 2 Ion, 3 Scorch, 4 Ronin,
-                                     5 Northstar, 6 Tone, 7 Legion, 8 Brute
+    Mit Titan starten                Standard Aus (Titan-Ansturm: immer an)
+    Start-Loadout                    Monarch, Expedition, Ion, Scorch, Ronin,
+                                     Northstar, Tone, Legion oder Brute
 
   Wellensystem: Alle gegen Alle / Alle auf dich:
-    Gegner-Art                       0 Piloten mit Titans (Standard), 1 Nur Titans,
-                                     2 Nur Piloten, 3 Nur Bodentruppen, 4 Gemischt
+    Gegner-Art                       Piloten mit Titans (Standard), Nur Titans,
+                                     Nur Piloten, Nur Bodentruppen, Gemischt
 
 SPRACHE
   Deutsch oder Englisch - automatisch nach der Spielsprache von Titanfall 2.

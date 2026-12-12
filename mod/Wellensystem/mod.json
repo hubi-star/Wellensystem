@@ -1,7 +1,7 @@
 {
 	"Name": "Wellensystem",
 	"Description": "PvE-Spielmodi fuer Private Matches: Wellensystem (Endlos / 10 Wellen + Boss), Dauerangriff, Titan-Ansturm, Boss-Rush, Pilotenjagd, Einzelkaempfer, Alle gegen Alle und Alle auf dich. KI-Gegner, Verstaerkung, Titan-Loadouts per F1, Batteriediebe, Super-Batterien und viele Einstellungen.",
-	"Version": "2.3.2",
+	"Version": "2.3.3",
 	"LoadPriority": 2,
 	"RequiredOnClient": true,
 	"Scripts": [

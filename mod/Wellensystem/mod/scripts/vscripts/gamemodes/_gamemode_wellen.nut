@@ -88,6 +88,8 @@ struct
 	array<entity> allyInfantry
 	table<entity, bool> thiefHasBattery
 	table<entity, bool> bossTitans
+	bool bossOfferActive = false
+	array<entity> bossPadAccepted // Controller: Steuerkreuz rechts gehalten = "Ja, Boss"
 
 	int lives = 5
 	int deaths = 0
@@ -153,6 +155,7 @@ void function GamemodeWellen_Init()
 	WellenLoadouts_Init() // SP-artiger Loadout-Wechsel per Chat (!ion, !ronin, ...)
 
 	AddCallback_OnClientConnected( WS_OnClientConnected )
+	AddClientCommandCallback( "wellen_pad", WS_ClientCommand_Pad ) // Controller: Steuerkreuz rechts gehalten
 	AddCallback_OnPlayerRespawned( WS_OnPlayerRespawned )
 	AddOnRodeoStartedCallback( WS_OnRodeoStarted ) // Batterie vom Boss klauen -> Super-Batterie
 	AddCallback_OnClientDisconnected( WS_OnClientDisconnected )
@@ -1614,6 +1617,24 @@ float function WS_AllyBossHealthMult( int level )
 	return mult
 }
 
+// Controller: Steuerkreuz rechts gehalten.
+// Waehrend der Boss-Frage = "Ja, ich bin der Boss", sonst = naechstes Titan-Loadout.
+bool function WS_ClientCommand_Pad( entity player, array<string> args )
+{
+	if ( !IsValid( player ) )
+		return true
+
+	if ( file.bossOfferActive )
+	{
+		if ( !file.bossPadAccepted.contains( player ) )
+			file.bossPadAccepted.append( player )
+		return true
+	}
+
+	WellenLoadouts_PadCycle( player )
+	return true
+}
+
 void function WS_AllyBossOffer( int level )
 {
 	svGlobal.levelEnt.EndSignal( "GameStateChanged" )
@@ -1627,6 +1648,14 @@ void function WS_AllyBossOffer( int level )
 		NSCreateStatusMessageOnPlayer( player, "BOSS?", "#WS_BOSS_KEY " + int( WS_BOSS_OFFER_TIME ) + "s", WS_BOSS_ID )
 	}
 	int lastShown = int( WS_BOSS_OFFER_TIME )
+	file.bossPadAccepted.clear()
+	file.bossOfferActive = true
+	OnThreadEnd(
+		function() : ( level )
+		{
+			file.bossOfferActive = false
+		}
+	)
 
 	entity chosen = null
 	float endTime = Time() + WS_BOSS_OFFER_TIME + 1.0
@@ -1638,7 +1667,7 @@ void function WS_AllyBossOffer( int level )
 			if ( !IsValid( player ) )
 				continue
 			int r = NSGetPlayerResponse( player )
-			if ( r == 0 )
+			if ( r == 0 || file.bossPadAccepted.contains( player ) )
 			{
 				chosen = player
 				break

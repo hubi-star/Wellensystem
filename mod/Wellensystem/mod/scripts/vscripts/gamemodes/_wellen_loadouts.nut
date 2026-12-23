@@ -7,6 +7,7 @@
 
 global function WellenLoadouts_Init
 global function WellenLoadouts_SetWantedIndex
+global function WellenLoadouts_PadCycle
 
 const float WS_LOADOUT_COOLDOWN = 8.0
 
@@ -26,6 +27,8 @@ struct
 {
 	array<WS_TitanKit> kits
 	table<entity, string> wantedKit
+	table<entity, int> padCursor       // Controller: aktuell angezeigtes Loadout
+	table<entity, float> padApplyAt    // Controller: wann das gewaehlte Loadout uebernommen wird
 	table<entity, float> lastSwitch
 	table<entity, float> menuOpenUntil
 	table<string, string> fallback // Ersatz, falls eine (Singleplayer-)Waffe im MP nicht geht
@@ -78,6 +81,10 @@ void function WS_LoadoutsOnDisconnect( entity player )
 		delete file.wantedKit[ player ]
 	if ( player in file.lastSwitch )
 		delete file.lastSwitch[ player ]
+	if ( player in file.padCursor )
+		delete file.padCursor[ player ]
+	if ( player in file.padApplyAt )
+		delete file.padApplyAt[ player ]
 	if ( player in file.menuOpenUntil )
 		delete file.menuOpenUntil[ player ]
 }
@@ -138,6 +145,62 @@ void function WellenLoadouts_SetWantedIndex( entity player, int index )
 	if ( index < 0 || index >= file.kits.len() )
 		return
 	file.wantedKit[ player ] <- file.kits[ index ].id
+}
+
+// =====================================================================
+// Controller: Steuerkreuz rechts halten -> naechstes Loadout.
+// Anzeige oben rechts, nach dem Loslassen wird es uebernommen.
+// =====================================================================
+
+const string WS_PAD_ID = "wellensystem_pad"
+const float WS_PAD_APPLY_DELAY = 1.5
+
+void function WellenLoadouts_PadCycle( entity player )
+{
+	if ( !IsValid( player ) || !WS_LoadoutSwitchEnabled() || file.kits.len() == 0 )
+		return
+
+	int cursor = -1
+	if ( player in file.padCursor )
+		cursor = file.padCursor[ player ]
+	else if ( player in file.wantedKit )
+	{
+		foreach ( int i, WS_TitanKit k in file.kits )
+			if ( k.id == file.wantedKit[ player ] )
+				cursor = i
+	}
+	cursor = ( cursor + 1 ) % file.kits.len()
+
+	bool firstStep = !( player in file.padApplyAt )
+	file.padCursor[ player ] <- cursor
+	file.padApplyAt[ player ] <- Time() + WS_PAD_APPLY_DELAY
+
+	string text = file.kits[ cursor ].displayName + " (" + ( cursor + 1 ) + "/" + file.kits.len() + ")"
+	if ( firstStep )
+	{
+		NSCreateStatusMessageOnPlayer( player, "LOADOUT", text, WS_PAD_ID )
+		thread WS_PadApplyThread( player )
+	}
+	else
+		NSEditStatusMessageOnPlayer( player, "LOADOUT", text, WS_PAD_ID )
+}
+
+void function WS_PadApplyThread( entity player )
+{
+	player.EndSignal( "OnDestroy" )
+	while ( player in file.padApplyAt && Time() < file.padApplyAt[ player ] )
+		wait 0.2
+
+	NSDeleteStatusMessageOnPlayer( player, WS_PAD_ID )
+	if ( !( player in file.padCursor ) )
+		return
+
+	int cursor = file.padCursor[ player ]
+	delete file.padCursor[ player ]
+	if ( player in file.padApplyAt )
+		delete file.padApplyAt[ player ]
+
+	WS_RequestKit( player, file.kits[ cursor ] )
 }
 
 // Einstellung "Loadout-Wechsel (F1/Chat)" an/aus

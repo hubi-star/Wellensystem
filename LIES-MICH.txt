@@ -75,6 +75,10 @@ WAS PASSIERT
     musst du die Leiste wieder fuellen.
 
 TITAN-LOADOUTS WIE IM SINGLEPLAYER
+  CONTROLLER: Steuerkreuz rechts GEDRUECKT HALTEN -> naechstes Loadout (oben
+  rechts angezeigt), weiter halten = weiterschalten, loslassen = uebernehmen.
+  Kurz tippen bleibt wie gewohnt (Scoreboard / Titan-Befehl).
+  Bei der Boss-Frage: Steuerkreuz rechts halten = "Ja, ich bin der Boss".
   Am einfachsten: F1 druecken -> links erscheint ein Menue mit allen
   Loadouts -> mit den Tasten 1 bis 8 auswaehlen.
 

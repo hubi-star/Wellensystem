@@ -24,7 +24,7 @@ PvE-Spielmodi für Private Matches in [Northstar](https://northstar.tf): Überle
 - **Batteriediebe** (Elite-Piloten, die deinem Titan die Batterie klauen) und **zufällige Batterien**
 - **Super-Batterie** vom Boss: volle Panzerung, voller Core, 8 s unverwundbar
 - **Selbst der Boss sein** (Dauerangriff): Titanfall-Cutscene aus dem Cockpit
-- **Titan-Loadouts wie im Singleplayer** per **F1** (oder Chat `!ion`, `!brute` …): Expedition, Ion, Scorch, Ronin, Northstar, Tone, Legion, Brute
+- **Titan-Loadouts wie im Singleplayer** per **F1** (oder Chat `!ion`, `!brute` …) – **Controller:** Steuerkreuz rechts gedrückt halten: Expedition, Ion, Scorch, Ronin, Northstar, Tone, Legion, Brute
 - Viele **Einstellungen** im Private-Match-Menü (Leben, Stärke, Features an/aus, Gegner-Mengen, Tempo, Startausrüstung)
 - **Deutsch und Englisch** – automatisch nach Spielsprache
 
@@ -48,6 +48,6 @@ Voraussetzung: Titanfall 2 + Northstar (z. B. über FlightCore).
 PvE game modes for Northstar private matches: survive waves of AI enemies – solo or with friends.
 Modes: *Wave System: Endless*, *Wave System: 10 Waves + Boss*, *Onslaught*, *Titan Rush*, *Boss Rush*, *Pilot Hunt*, *Lone Wolf*, *Free-for-All*, *All on You* (all under **PvE**). In the last two, AI pilots call in their own titans and embark on their own.
 
-Features: balanced backup (allied titans + dropships), battery thieves, random batteries, boss super batteries, become the boss yourself (with titanfall cutscene), singleplayer-style titan loadouts via **F1** or chat (`!ion`, `!brute`, …), many match settings, German and English (automatic, based on game language).
+Features: balanced backup (allied titans + dropships), battery thieves, random batteries, boss super batteries, become the boss yourself (with titanfall cutscene), singleplayer-style titan loadouts via **F1** or chat (`!ion`, `!brute`, …) – **controller:** hold D-pad right, many match settings, German and English (automatic, based on game language).
 
 **Install:** [download the latest version as ZIP](https://github.com/hubi-star/Wellensystem/archive/refs/heads/main.zip), extract, run `install.bat` (Windows) or `install.sh` / the `.desktop` file (Linux). The installer finds Titanfall 2, replaces old versions and fetches the newest version from GitHub automatically.

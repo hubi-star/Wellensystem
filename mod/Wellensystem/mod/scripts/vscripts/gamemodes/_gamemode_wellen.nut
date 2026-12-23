@@ -89,7 +89,8 @@ struct
 	table<entity, bool> thiefHasBattery
 	table<entity, bool> bossTitans
 	bool bossOfferActive = false
-	array<entity> bossPadAccepted // Controller: Steuerkreuz rechts gehalten = "Ja, Boss"
+	array<entity> bossAccepted // Strg+J oder beide Sticks = "Ja, ich bin der Boss"
+	array<entity> bossDeclined // Strg+N = "Nein"
 
 	int lives = 5
 	int deaths = 0
@@ -156,6 +157,8 @@ void function GamemodeWellen_Init()
 
 	AddCallback_OnClientConnected( WS_OnClientConnected )
 	AddClientCommandCallback( "wellen_pad", WS_ClientCommand_Pad ) // Controller: Steuerkreuz rechts gehalten
+	AddClientCommandCallback( "wellen_boss_ja", WS_ClientCommand_BossYes )
+	AddClientCommandCallback( "wellen_boss_nein", WS_ClientCommand_BossNo )
 	AddCallback_OnPlayerRespawned( WS_OnPlayerRespawned )
 	AddOnRodeoStartedCallback( WS_OnRodeoStarted ) // Batterie vom Boss klauen -> Super-Batterie
 	AddCallback_OnClientDisconnected( WS_OnClientDisconnected )
@@ -1617,21 +1620,26 @@ float function WS_AllyBossHealthMult( int level )
 	return mult
 }
 
-// Controller: Steuerkreuz rechts gehalten.
-// Waehrend der Boss-Frage = "Ja, ich bin der Boss", sonst = naechstes Titan-Loadout.
+// Controller: Steuerkreuz rechts gehalten = naechstes Titan-Loadout
 bool function WS_ClientCommand_Pad( entity player, array<string> args )
 {
-	if ( !IsValid( player ) )
-		return true
+	if ( IsValid( player ) )
+		WellenLoadouts_PadCycle( player )
+	return true
+}
 
-	if ( file.bossOfferActive )
-	{
-		if ( !file.bossPadAccepted.contains( player ) )
-			file.bossPadAccepted.append( player )
-		return true
-	}
+// Boss-Frage per Tastenkombination (Strg+J / beide Sticks = Ja, Strg+N = Nein)
+bool function WS_ClientCommand_BossYes( entity player, array<string> args )
+{
+	if ( IsValid( player ) && file.bossOfferActive && !file.bossAccepted.contains( player ) )
+		file.bossAccepted.append( player )
+	return true
+}
 
-	WellenLoadouts_PadCycle( player )
+bool function WS_ClientCommand_BossNo( entity player, array<string> args )
+{
+	if ( IsValid( player ) && file.bossOfferActive && !file.bossDeclined.contains( player ) )
+		file.bossDeclined.append( player )
 	return true
 }
 
@@ -1644,11 +1652,11 @@ void function WS_AllyBossOffer( int level )
 	foreach ( entity player in GetPlayerArray() )
 	{
 		EmitSoundOnEntityOnlyToPlayer( player, player, "UI_CTF_1P_GrabFlag" )
-		NSCreatePollOnPlayer( player, "#WS_BOSS_OFFER", [ "#WS_BOSS_YES", "#WS_BOSS_NO" ], WS_BOSS_OFFER_TIME )
 		NSCreateStatusMessageOnPlayer( player, "BOSS?", "#WS_BOSS_KEY " + int( WS_BOSS_OFFER_TIME ) + "s", WS_BOSS_ID )
 	}
 	int lastShown = int( WS_BOSS_OFFER_TIME )
-	file.bossPadAccepted.clear()
+	file.bossAccepted.clear()
+	file.bossDeclined.clear()
 	file.bossOfferActive = true
 	OnThreadEnd(
 		function() : ( level )
@@ -1666,13 +1674,12 @@ void function WS_AllyBossOffer( int level )
 		{
 			if ( !IsValid( player ) )
 				continue
-			int r = NSGetPlayerResponse( player )
-			if ( r == 0 || file.bossPadAccepted.contains( player ) )
+			if ( file.bossAccepted.contains( player ) )
 			{
 				chosen = player
 				break
 			}
-			if ( r != 1 )
+			if ( !file.bossDeclined.contains( player ) )
 				allDeclined = false
 		}
 		if ( allDeclined )

@@ -48,11 +48,12 @@ WAS PASSIERT
     ab 5 Stalker. Feindliche Titans (per Titanfall) schon ab Welle 3,
     jede zweite Welle einer mehr (bis 5).
   - DAUERANGRIFF - DU KANNST SELBST DER BOSS SEIN: Bei jeder Boss-Stufe
-    (5, 10, 15 ...) erscheint links "Selbst der BOSS sein?". 10 Sekunden
-    Zeit: Taste 1 = Ja -> du faellst mit Titanfall-Cutscene im Cockpit als
+    (5, 10, 15 ...) erscheint "BOSS-ZEIT!". 10 Sekunden Zeit:
+    Strg + J (Controller: beide Sticks gleichzeitig druecken) = Ja -> du faellst mit Titanfall-Cutscene im Cockpit als
     Boss-Titan (dein F1-Loadout) herunter. Panzerung waechst mit der
     Stufe: Stufe 5 = 3x, 10 = 4x, 15 = 5x, 20 = 6x (gilt auch fuer den NPC-Boss).
-    Nichts gedrueckt oder Taste 2 -> ein verbuendeter NPC-Boss landet.
+    Strg + N oder nichts druecken -> ein verbuendeter NPC-Boss landet.
+    (Absichtlich Kombinationen, damit man nicht aus Versehen waehlt.)
   - SUPER-BATTERIE (alle Modi): Stirbt ein Boss, laesst er eine doppelt so
     grosse Super-Batterie fallen. Klaust du einem Boss per Rodeo die
     Batterie, ist auch diese eine Super-Batterie. In einen Titan gesteckt:
@@ -78,7 +79,6 @@ TITAN-LOADOUTS WIE IM SINGLEPLAYER
   CONTROLLER: Steuerkreuz rechts GEDRUECKT HALTEN -> naechstes Loadout (oben
   rechts angezeigt), weiter halten = weiterschalten, loslassen = uebernehmen.
   Kurz tippen bleibt wie gewohnt (Scoreboard / Titan-Befehl).
-  Bei der Boss-Frage: Steuerkreuz rechts halten = "Ja, ich bin der Boss".
   Am einfachsten: F1 druecken -> links erscheint ein Menue mit allen
   Loadouts -> mit den Tasten 1 bis 8 auswaehlen.
 

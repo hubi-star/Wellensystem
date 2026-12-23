@@ -1,3 +1,4 @@
+untyped // Waffen-/Seelen-Abfragen, die es teils nur zur Laufzeit gibt
 // Wellensystem - Singleplayer-artiger Loadout-Wechsel fuer den eigenen Titan
 // Taste F1 -> Menue, Auswahl mit 1-8.
 // Chat-Befehle:  !loadouts  (Liste)   !ion  !scorch  !ronin  !northstar
@@ -8,6 +9,7 @@
 global function WellenLoadouts_Init
 global function WellenLoadouts_SetWantedIndex
 global function WellenLoadouts_PadCycle
+global function WellenLoadouts_IsBusy
 
 const float WS_LOADOUT_COOLDOWN = 8.0
 
@@ -30,6 +32,7 @@ struct
 	table<entity, int> padCursor       // Controller: aktuell angezeigtes Loadout
 	table<entity, float> padApplyAt    // Controller: wann das gewaehlte Loadout uebernommen wird
 	table<entity, float> lastSwitch
+	array<entity> waitingForSafe       // Wechsel gewuenscht, aber gerade nicht sicher (Core laeuft usw.)
 	table<entity, float> menuOpenUntil
 	table<string, string> fallback // Ersatz, falls eine (Singleplayer-)Waffe im MP nicht geht
 } file
@@ -58,6 +61,7 @@ void function WellenLoadouts_Init()
 	AddCallback_OnReceivedSayTextMessage( WS_OnChatMessage )
 	AddClientCommandCallback( "wellen_loadoutmenu", WS_ClientCommand_LoadoutMenu )
 	AddCallback_OnPilotBecomesTitan( WS_OnPilotBecomesTitan )
+	AddCallback_OnTitanBecomesPilot( WS_OnTitanBecomesPilot )
 	AddCallback_OnClientDisconnected( WS_LoadoutsOnDisconnect )
 }
 
@@ -279,7 +283,76 @@ void function WS_RequestKit( entity player, WS_TitanKit kit )
 		return
 	}
 
+	// Core laeuft, Power Shot geladen, Exekution ...: warten, bis es sicher ist
+	if ( WellenLoadouts_IsBusy( player ) )
+	{
+		NSSendInfoMessageToPlayer( player, "#WS_LOADOUT_WAIT " + kit.displayName )
+		if ( !file.waitingForSafe.contains( player ) )
+			thread WS_ApplyWhenSafe( player )
+		return
+	}
+
 	WS_ApplyKit( player, kit )
+}
+
+// Darf man dem Spieler gerade Waffen/Titan wegnehmen?
+// Mitten in Core, Power Shot, Exekution oder Einsteigen wuerden Original-
+// Skripte sonst mit geloeschten Waffen weiterarbeiten oder Sperren
+// (Aussteigen/Nahkampf) nie wieder aufheben.
+bool function WellenLoadouts_IsBusy( entity player )
+{
+	if ( player.ContextAction_IsActive() || player.GetParent() != null )
+		return true
+
+	if ( !player.IsTitan() )
+		return false
+
+	entity soul = player.GetTitanSoul()
+	if ( !IsValid( soul ) || soul.IsEjecting() || TitanCoreInUse( player ) )
+		return true
+
+	entity active = player.GetActiveWeapon()
+	if ( IsValid( active ) && active.IsWeaponOffhand() )
+		return true
+
+	foreach ( entity weapon in player.GetMainWeapons() )
+	{
+		array<string> mods = weapon.GetMods()
+		if ( mods.contains( "LongRangePowerShot" ) || mods.contains( "CloseRangePowerShot" ) )
+			return true
+	}
+	return false
+}
+
+void function WS_ApplyWhenSafe( entity player )
+{
+	player.EndSignal( "OnDestroy" )
+	player.EndSignal( "OnDeath" )
+
+	file.waitingForSafe.append( player )
+	OnThreadEnd(
+		function() : ( player )
+		{
+			file.waitingForSafe.removebyvalue( player )
+		}
+	)
+
+	float giveUp = Time() + 30.0
+	while ( player.IsTitan() && WellenLoadouts_IsBusy( player ) && Time() < giveUp )
+		wait 0.2
+
+	// ausgestiegen oder immer noch beschaeftigt: bleibt gemerkt (naechstes Einsteigen)
+	if ( !player.IsTitan() || WellenLoadouts_IsBusy( player ) || !( player in file.wantedKit ) )
+		return
+
+	foreach ( WS_TitanKit kit in file.kits )
+	{
+		if ( kit.id == file.wantedKit[ player ] )
+		{
+			WS_ApplyKit( player, kit )
+			return
+		}
+	}
 }
 
 // =====================================================================
@@ -291,6 +364,33 @@ void function WS_OnPilotBecomesTitan( entity player, entity npcTitan )
 	if ( !( player in file.wantedKit ) )
 		return
 	thread WS_ApplyWantedKitDelayed( player )
+}
+
+// Beim Aussteigen (und Schleudersitz/Exekution) wird der Titan zum NPC und
+// bekommt alle Waffen kopiert. Fremde Waffen spielen bei NPCs Animationen ab,
+// die der Monarch-Koerper nicht hat -> Absturz. Deshalb traegt der leere Titan
+// Monarch-Waffen; beim Einsteigen kommt das gewaehlte Loadout zurueck.
+void function WS_OnTitanBecomesPilot( entity player, entity titan )
+{
+	if ( !( player in file.wantedKit ) || !IsValid( titan ) )
+		return
+
+	TakeAllWeapons( titan )
+	WS_TryGiveMain( titan, "mp_titanweapon_xo16_vanguard" )
+	WS_TryGiveOffhand( titan, "mp_titanweapon_salvo_rockets", OFFHAND_ORDNANCE )
+	WS_TryGiveOffhand( titan, "mp_titanweapon_stun_laser", OFFHAND_SPECIAL )
+	WS_TryGiveOffhand( titan, "mp_titanability_rearm", OFFHAND_TITAN_CENTER )
+	WS_TryGiveOffhand( titan, "mp_titancore_upgrade", OFFHAND_EQUIPMENT )
+	WS_TryGiveOffhand( titan, "melee_titan_punch_vanguard", OFFHAND_MELEE )
+	titan.SetActiveWeaponByName( "mp_titanweapon_xo16_vanguard" )
+
+	// wie im Original: der leere Titan benutzt Ordnance und Utility nicht
+	foreach ( int slot in [ OFFHAND_ORDNANCE, OFFHAND_TITAN_CENTER ] )
+	{
+		entity offhand = titan.GetOffhandWeapon( slot )
+		if ( IsValid( offhand ) )
+			offhand.AllowUse( false )
+	}
 }
 
 void function WS_ApplyWantedKitDelayed( entity player )

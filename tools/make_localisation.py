@@ -91,6 +91,7 @@ T = {
 "WS_TYPE_IN_CHAT": ("Im Chat eintippen:", "Type in chat:"),
 "WS_OR_PRESS_F1": ("Oder F1 drücken (1-8 wählen) - Controller: Steuerkreuz rechts halten", "Or press F1 (pick 1-8) - controller: hold D-pad right"),
 "WS_LOADOUT_SAVED": ("Loadout gemerkt (beim Einsteigen):", "Loadout saved (on embark):"),
+"WS_LOADOUT_WAIT": ("Loadout kommt, sobald Core/Angriff vorbei ist:", "Loadout switches once your core/attack is over:"),
 "WS_LOADOUT_COOLDOWN": ("Loadout-Wechsel gesperrt:", "Loadout switch locked:"),
 "WS_PARTIAL": ("teilweise, Fehler:", "partial, errors:"),
 "WS_KIT_EXPEDITION": ("Expedition (BT / XO-16)", "Expedition (BT / XO-16)"),

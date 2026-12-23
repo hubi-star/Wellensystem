@@ -287,7 +287,7 @@ sTryGetTitanLoadoutCallbackReturn function WS_ForceBTLoadout( entity player, Tit
 	// sonst das Standard-Vanguard-Loadout
 	for ( int i = 0; i < NUM_PERSISTENT_TITAN_LOADOUTS; i++ )
 	{
-		TitanLoadoutDef def = GetDefaultTitanLoadout( i )
+		TitanLoadoutDef def = clone GetDefaultTitanLoadout( i ) // Kopie: das Spiel aendert das Loadout spaeter
 		if ( def.titanClass == "vanguard" )
 		{
 			ret.loadout = def
@@ -1701,15 +1701,15 @@ void function WS_AllyBossOffer( int level )
 	foreach ( entity player in GetPlayerArray() )
 		NSDeleteStatusMessageOnPlayer( player, WS_BOSS_ID )
 
-	// gewaehlt, aber gerade tot: kurz auf den Respawn warten
+	// gewaehlt, aber gerade tot oder mitten in Rodeo/Einsteigen/Exekution/Core: kurz warten
 	if ( IsValid( chosen ) )
 	{
 		float waitUntil = Time() + 15.0
-		while ( IsValid( chosen ) && !IsAlive( chosen ) && Time() < waitUntil )
+		while ( IsValid( chosen ) && ( !IsAlive( chosen ) || WellenLoadouts_IsBusy( chosen ) ) && Time() < waitUntil )
 			wait 0.5
 	}
 
-	if ( IsValid( chosen ) && IsAlive( chosen ) )
+	if ( IsValid( chosen ) && IsAlive( chosen ) && !WellenLoadouts_IsBusy( chosen ) )
 	{
 		thread WS_PlayerBossDrop( chosen, level )
 		return

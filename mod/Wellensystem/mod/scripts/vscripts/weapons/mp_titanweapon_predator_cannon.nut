@@ -143,7 +143,7 @@ var function OnWeaponPrimaryAttack_titanweapon_predator_cannon( entity weapon, W
 			if ( GetTitanCharacterName( owner ) == "legion" ) // Wellensystem: Animation gibt es nur am Legion-Koerper
 			owner.Anim_PlayGesture( "ACT_SCRIPT_CUSTOM_ATTACK2", 0.2, 0.2, -1.0 )
 		}
-		else if ( owner.IsNPC() )
+		else if ( owner.IsNPC() && GetTitanCharacterName( owner ) == "legion" )
 		{
 			string anim = "ACT_RANGE_ATTACK1_SINGLE"
 			if ( owner.IsCrouching() )

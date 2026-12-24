@@ -1,10 +1,23 @@
 {
 	"Name": "Wellensystem",
 	"Description": "PvE-Spielmodi fuer Private Matches: Wellensystem (Endlos / 10 Wellen + Boss), Dauerangriff, Titan-Ansturm, Boss-Rush, Pilotenjagd, Einzelkaempfer, Alle gegen Alle und Alle auf dich. KI-Gegner, Verstaerkung, Titan-Loadouts per F1, Batteriediebe, Super-Batterien und viele Einstellungen.",
-	"Version": "2.7.0",
+	"Version": "2.7.1",
 	"LoadPriority": 2,
 	"RequiredOnClient": true,
+	"ConVars": [
+		{
+			"Name": "ws_offline",
+			"DefaultValue": "0"
+		}
+	],
 	"Scripts": [
+		{
+			"Path": "gamemodes/_wellen_offline.nut",
+			"RunOn": "SERVER && MP",
+			"ServerCallback": {
+				"Before": "WellenOffline_Init"
+			}
+		},
 		{
 			"Path": "gamemodes/sh_gamemode_wellen.nut",
 			"RunOn": "( CLIENT || SERVER ) && MP",

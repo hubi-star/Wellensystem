@@ -26,6 +26,10 @@ void function WS_OfflineOfferThink()
 	{
 		WaitFrame()
 
+		// wieder online angemeldet -> Offline-Modus beenden
+		if ( NSWasAuthSuccessful() && GetConVarBool( "ws_offline" ) )
+			SetConVarBool( "ws_offline", false )
+
 		if ( !WS_IsLocalAuthErrorOpen() )
 			continue
 
@@ -59,17 +63,10 @@ bool function WS_IsLocalAuthErrorOpen()
 
 void function WS_StartOffline()
 {
-	thread WS_StartOfflineThread()
-}
-
-void function WS_StartOfflineThread()
-{
 	SetConVarString( "communities_hostname", "" )
+	SetConVarBool( "ws_offline", true ) // wird in _wellen_offline.nut ausgewertet
+	if ( GetConVarString( "mp_gamemode" ) == "solo" )
+		SetConVarString( "mp_gamemode", "tdm" )
 	ClientCommand( "setplaylist tdm" )
-	WaitFrame()
-	WaitFrame()
-	// Northstar fuehrt beim Start cfg/server/setup_gamemode_<mp_gamemode>.cfg aus.
-	// Unsere Datei erlaubt den Start ohne Anmeldung und stellt den Modus zurueck.
-	SetConVarString( "mp_gamemode", "wellen_offline" )
 	ClientCommand( "map mp_lobby" )
 }

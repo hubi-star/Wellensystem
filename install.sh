@@ -196,10 +196,9 @@ check_online_update() {
     local remote_json tag url
     remote_json="$(curl -fsSL --max-time 15 "https://raw.githubusercontent.com/$GITHUB_REPO/main/mod/$MOD_NAME/mod.json" 2>/dev/null)" || { echo "(GitHub nicht erreichbar)"; return; }
     tag="$(printf '%s' "$remote_json" | grep -oP '"Version"\s*:\s*"\K[^"]+' | head -n1)"
-    url="https://github.com/$GITHUB_REPO/archive/refs/heads/main.zip"
     local local_version
     local_version="$(mod_version "$MOD_SRC")"
-    if [ -z "$tag" ] || [ -z "$url" ]; then
+    if [ -z "$tag" ]; then
         echo "(Keine Version auf GitHub gefunden)"
         return
     fi
@@ -208,26 +207,35 @@ check_online_update() {
         return
     fi
     echo "Neuere Version $tag gefunden (Archiv: ${local_version:-?}) - lade herunter ..."
-    local tmp
+    local tmp n=0 found v
     tmp="$(mktemp -d)"
-    if ! curl -fsSL --max-time 120 -o "$tmp/mod.zip" "$url"; then
-        echo "(Download fehlgeschlagen)"
-        return
-    fi
-    if command -v unzip >/dev/null 2>&1; then
-        unzip -q "$tmp/mod.zip" -d "$tmp/x" || return
-    elif command -v python3 >/dev/null 2>&1; then
-        python3 -m zipfile -e "$tmp/mod.zip" "$tmp/x" || return
-    else
-        echo "(unzip fehlt)"
-        return
-    fi
-    local found
-    found="$(find "$tmp/x" -path "*/mod/$MOD_NAME/mod.json" -print -quit)"
-    if [ -n "$found" ]; then
+    # mehrere Adressen, falls eine gerade nicht erreichbar ist
+    for url in \
+        "https://raw.githubusercontent.com/$GITHUB_REPO/main/dist/Wellensystem-Mod.zip" \
+        "https://codeload.github.com/$GITHUB_REPO/zip/refs/heads/main" \
+        "https://github.com/$GITHUB_REPO/archive/refs/heads/main.zip"; do
+        n=$((n + 1))
+        [ $n -gt 1 ] && echo "  ... versuche Ausweichadresse $n von 3"
+        rm -rf "$tmp/mod.zip" "$tmp/x"
+        curl -fsSL --connect-timeout 10 --max-time 120 --retry 2 --retry-delay 2 --retry-connrefused -o "$tmp/mod.zip" "$url" 2>/dev/null || continue
+        if command -v unzip >/dev/null 2>&1; then
+            unzip -q "$tmp/mod.zip" -d "$tmp/x" 2>/dev/null || continue
+        elif command -v python3 >/dev/null 2>&1; then
+            python3 -m zipfile -e "$tmp/mod.zip" "$tmp/x" 2>/dev/null || continue
+        else
+            echo "(unzip fehlt)"
+            return
+        fi
+        found="$(find "$tmp/x" -path "*/mod/$MOD_NAME/mod.json" -print -quit)"
+        [ -n "$found" ] || continue
+        v="$(mod_version "$(dirname "$found")")"
+        # veraltete Kopie (Zwischenspeicher)? -> naechste Adresse
+        version_gt "$tag" "$v" && continue
         MOD_SRC="$(dirname "$found")"
-        echo "Verwende Version $tag von GitHub."
-    fi
+        echo "Verwende Version $v von GitHub."
+        return
+    done
+    echo "(Download fehlgeschlagen)"
 }
 
 if [ "$OFFLINE" -eq 0 ]; then
@@ -238,7 +246,8 @@ if [ ! -f "$MOD_SRC/mod.json" ]; then
     echo
     echo "FEHLER: Die Mod konnte nicht von GitHub geladen werden."
     echo "  - Besteht eine Internetverbindung?"
-    echo "  - Ist das Repository github.com/$GITHUB_REPO öffentlich?"
+    echo "  - Oft hilft es, den Installer nach einer Minute nochmal zu starten."
+    echo "Es wurde nichts verändert, eine schon installierte Version bleibt erhalten."
     exit 1
 fi
 

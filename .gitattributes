@@ -4,3 +4,4 @@
 *.ps1 text eol=crlf
 mod/Wellensystem/mod/resource/*.txt binary
 *.png binary
+*.zip binary

@@ -123,21 +123,39 @@ if (-not $Offline) {
         # Versionsnummer direkt aus der mod.json im Repository lesen
         $remote = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/$GithubRepo/main/mod/$ModName/mod.json" -TimeoutSec 15 -Headers @{ "User-Agent" = "Wellensystem-Installer" }
         $tag = [string]$remote.Version
-        $downloadUrl = "https://github.com/$GithubRepo/archive/refs/heads/main.zip"
+        # mehrere Adressen, falls eine gerade nicht erreichbar ist
+        $downloadUrls = @(
+            "https://raw.githubusercontent.com/$GithubRepo/main/dist/Wellensystem-Mod.zip",
+            "https://codeload.github.com/$GithubRepo/zip/refs/heads/main",
+            "https://github.com/$GithubRepo/archive/refs/heads/main.zip"
+        )
         $localVersion = "0.0.0"
         if (Test-Path (Join-Path $ModSrc "mod.json")) { $localVersion = Get-ModVersion $ModSrc }
         if ($tag -and ([version]$tag -gt [version]$localVersion)) {
             Write-Host "Neuere Version $tag gefunden (Archiv: $localVersion) - lade herunter ..."
             $tmp = Join-Path ([IO.Path]::GetTempPath()) ("wellensystem_" + [guid]::NewGuid())
             New-Item -ItemType Directory -Path $tmp | Out-Null
-            $zip = Join-Path $tmp "mod.zip"
-            Invoke-WebRequest -Uri $downloadUrl -OutFile $zip -UseBasicParsing -TimeoutSec 120
-            Expand-Archive -Path $zip -DestinationPath (Join-Path $tmp "x") -Force
-            $found = Get-ChildItem -Path (Join-Path $tmp "x") -Recurse -Filter "mod.json" | Where-Object { $_.Directory.Name -eq $ModName -and $_.Directory.Parent.Name -eq "mod" } | Select-Object -First 1
-            if ($found) {
-                $ModSrc = $found.Directory.FullName
-                Write-Host "Verwende Version $tag von GitHub."
+            $n = 0
+            $done = $false
+            foreach ($url in $downloadUrls) {
+                $n++
+                if ($n -gt 1) { Write-Host "  ... versuche Ausweichadresse $n von 3" }
+                try {
+                    $zip = Join-Path $tmp "mod$n.zip"
+                    $out = Join-Path $tmp "x$n"
+                    Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing -TimeoutSec 120
+                    Expand-Archive -Path $zip -DestinationPath $out -Force
+                    $found = Get-ChildItem -Path $out -Recurse -Filter "mod.json" | Where-Object { $_.Directory.Name -eq $ModName -and $_.Directory.Parent.Name -eq "mod" } | Select-Object -First 1
+                    if (-not $found) { continue }
+                    $v = Get-ModVersion $found.Directory.FullName
+                    if ([version]$v -lt [version]$tag) { continue } # veraltete Kopie
+                    $ModSrc = $found.Directory.FullName
+                    Write-Host "Verwende Version $v von GitHub."
+                    $done = $true
+                    break
+                } catch { }
             }
+            if (-not $done) { Write-Host "(Download fehlgeschlagen)" }
         } else {
             Write-Host "Archiv ist aktuell (Version $localVersion)."
         }
@@ -150,7 +168,8 @@ if (-not (Test-Path (Join-Path $ModSrc "mod.json"))) {
     Write-Host ""
     Write-Host "FEHLER: Die Mod konnte nicht von GitHub geladen werden." -ForegroundColor Red
     Write-Host "  - Besteht eine Internetverbindung?"
-    Write-Host "  - Ist das Repository github.com/$GithubRepo oeffentlich?"
+    Write-Host "  - Oft hilft es, den Installer nach einer Minute nochmal zu starten."
+    Write-Host "Es wurde nichts veraendert, eine schon installierte Version bleibt erhalten."
     exit 1
 }
 

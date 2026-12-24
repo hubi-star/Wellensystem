@@ -52,6 +52,7 @@ WAS PASSIERT
     Strg + J (Controller: beide Sticks gleichzeitig druecken) = Ja -> du faellst mit Titanfall-Cutscene im Cockpit als
     Boss-Titan (dein F1-Loadout) herunter. Panzerung waechst mit der
     Stufe: Stufe 5 = 3x, 10 = 4x, 15 = 5x, 20 = 6x (gilt auch fuer den NPC-Boss).
+    Warst du schon ein Boss, kaempft der alte als KI an eurer Seite weiter.
     Strg + N oder nichts druecken -> ein verbuendeter NPC-Boss landet.
     (Absichtlich Kombinationen, damit man nicht aus Versehen waehlt.)
   - SUPER-BATTERIE (alle Modi): Stirbt ein Boss, laesst er eine doppelt so

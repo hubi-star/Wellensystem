@@ -88,6 +88,7 @@ struct
 	array<entity> allyInfantry
 	table<entity, bool> thiefHasBattery
 	table<entity, bool> bossTitans
+	array<entity> playerBossSouls // Titan-Seelen, die ein Spieler als Boss gesteuert hat
 	bool bossOfferActive = false
 	array<entity> bossAccepted // Strg+J oder beide Sticks = "Ja, ich bin der Boss"
 	array<entity> bossDeclined // Strg+N = "Nein"
@@ -1736,29 +1737,103 @@ string function WS_MultText( float mult )
 	return string( whole ) + "." + string( int( ( mult - whole ) * 10 + 0.5 ) ) + "x"
 }
 
+bool function WS_IsPlayerBoss( entity titan )
+{
+	entity soul = titan.GetTitanSoul()
+	return IsValid( soul ) && file.playerBossSouls.contains( soul )
+}
+
+// Der alte Boss des Spielers wird ein eigenstaendiger KI-Verbuendeter.
+// Leben und Schaden bleiben, wie sie waren. Er darf dem Spieler nicht mehr
+// gehoeren, sonst toetet das Spiel ihn, sobald der neue Titan kommt.
+void function WS_ReleaseOldBoss( entity player, entity titan )
+{
+	entity soul = titan.GetTitanSoul()
+	file.playerBossSouls.removebyvalue( soul )
+
+	player.SetPetTitan( null )
+	titan.ClearBossPlayer()
+	soul.ClearBossPlayer()
+	titan.Signal( "TitanStopsThinking" )
+	titan.UnsetUsable()
+	titan.s.disableAutoTitanConversation <- true // keine Funksprueche an den alten Piloten
+	titan.DisableBehavior( "Follow" )
+	titan.EnableBehavior( "Assault" )
+
+	// Ordnance/Utility sind bei leeren Titans gesperrt -> als Kaempfer wieder erlauben
+	foreach ( int slot in [ OFFHAND_ORDNANCE, OFFHAND_TITAN_CENTER ] )
+	{
+		entity offhand = titan.GetOffhandWeapon( slot )
+		if ( IsValid( offhand ) )
+			offhand.AllowUse( true )
+	}
+
+	titan.SetTitle( "BOSS - Monarch" )
+	file.allyTitans.append( titan )
+	thread WS_OldBossFights( titan )
+
+	foreach ( entity p in GetPlayerArray() )
+		NSSendInfoMessageToPlayer( p, "#WS_OLD_BOSS_STAYS" )
+}
+
+void function WS_OldBossFights( entity titan )
+{
+	titan.EndSignal( "OnDeath" )
+	titan.EndSignal( "OnDestroy" )
+
+	// kniet er noch (Spieler war ausgestiegen): erst aufstehen
+	entity soul = titan.GetTitanSoul()
+	if ( IsValid( soul ) && soul.GetStance() < STANCE_STANDING )
+	{
+		titan.Anim_Stop()
+		waitthread PlayAnimGravity( titan, "at_hotdrop_quickstand" )
+		if ( IsValid( soul ) )
+			SetStanceStand( soul )
+	}
+
+	thread WS_FollowPlayer( [ titan ], 1000.0 )
+}
+
 // Spieler faellt selbst als Boss-Titan herunter (Kamera wie beim Titan-Respawn in Titan Brawl)
 void function WS_PlayerBossDrop( entity player, int level )
 {
 	player.EndSignal( "OnDestroy" )
 	player.EndSignal( "OnDeath" )
 
-	// sitzt er gerade im Titan: aussteigen, alter Titan verschwindet
+	bool keptOldBoss = false
+
+	// sitzt er gerade im Titan: aussteigen
 	if ( player.IsTitan() )
 	{
 		entity oldTitan = CreateAutoTitanForPlayer_ForTitanBecomesPilot( player )
 		DispatchSpawn( oldTitan )
 		TitanBecomesPilot( player, oldTitan )
-		oldTitan.Destroy()
+		// war das schon ein Boss, kaempft er als KI weiter - sonst verschwindet er
+		if ( WS_IsPlayerBoss( oldTitan ) )
+		{
+			WS_ReleaseOldBoss( player, oldTitan )
+			keptOldBoss = true
+		}
+		else
+			oldTitan.Destroy()
 	}
 	else if ( IsValid( player.GetPetTitan() ) )
 	{
-		player.GetPetTitan().Destroy()
+		entity petTitan = player.GetPetTitan()
+		if ( IsAlive( petTitan ) && WS_IsPlayerBoss( petTitan ) )
+		{
+			WS_ReleaseOldBoss( player, petTitan )
+			keptOldBoss = true
+		}
+		else
+			petTitan.Destroy()
 	}
 
 	array<entity> points = WS_GetTitanSpawns()
 	if ( points.len() == 0 )
 		return
-	entity node = WS_PickNode( points, player.GetOrigin(), 0.0, 1500.0 )
+	// Abstand halten, damit der neue Boss nicht auf dem alten landet
+	entity node = WS_PickNode( points, player.GetOrigin(), keptOldBoss ? 800.0 : 0.0, keptOldBoss ? 3000.0 : 1500.0 )
 	vector origin = node.GetOrigin()
 	vector angles = node.GetAngles()
 
@@ -1807,6 +1882,11 @@ void function WS_PlayerBossDrop( entity player, int level )
 	PilotBecomesTitan( player, titan )
 	if ( IsValid( titan ) )
 		titan.Destroy() // PilotBecomesTitan laesst ein NPC-Titan-Objekt zurueck
+
+	// merken: das ist ein Boss (die Seele bleibt beim Ein-/Aussteigen dieselbe)
+	entity bossSoul = player.GetTitanSoul()
+	if ( IsValid( bossSoul ) )
+		file.playerBossSouls.append( bossSoul )
 
 	// Boss-Panzerung
 	float mult = WS_AllyBossHealthMult( level )

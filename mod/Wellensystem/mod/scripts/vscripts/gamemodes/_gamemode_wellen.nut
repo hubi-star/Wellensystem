@@ -4,6 +4,7 @@ untyped // noetig fuer camera.Fire() in der Boss-Cutscene (gibt es nur zur Laufz
 // Jede Welle kommt automatisch Backup: Dropship mit Grunts + verbuendeter Titan (zufaelliges Loadout).
 
 global function GamemodeWellen_Init
+global function WS_MoveBossStatus
 
 const int WS_TEAM_PLAYER = TEAM_MILITIA
 const int WS_TEAM_ENEMY = TEAM_IMC
@@ -165,7 +166,7 @@ void function GamemodeWellen_Init()
 	AddCallback_OnClientDisconnected( WS_OnClientDisconnected )
 	AddCallback_OnPlayerKilled( WS_OnPlayerKilled )
 	AddCallback_OnNPCKilled( WS_OnNPCKilled )
-	AddCallback_OnTryGetTitanLoadout( WS_ForceBTLoadout )
+	AddCallback_OnTryGetTitanLoadout( WS_ChooseTitanLoadout )
 	AddCallback_GameStateEnter( eGameState.Playing, WS_OnPlaying )
 	SetTimeoutWinnerDecisionFunc( WS_TimeoutWinner )
 
@@ -259,24 +260,27 @@ int function WS_TimeoutWinner()
 }
 
 // =====================================================================
-// BT-Loadout: der Spieler bekommt immer einen Vanguard-Titan (Monarch)
+// Welcher Titan faellt? Normal der aus dem Titanfall-Menue. Hat der Spieler
+// per F1/Chat/Controller/Start-Loadout etwas gewaehlt, dann der passende
+// ECHTE Titan (Legion -> Legion-Koerper usw., Expedition/Brute -> Monarch).
 // =====================================================================
 
-sTryGetTitanLoadoutCallbackReturn function WS_ForceBTLoadout( entity player, TitanLoadoutDef loadout, bool wasChanged )
+sTryGetTitanLoadoutCallbackReturn function WS_ChooseTitanLoadout( entity player, TitanLoadoutDef loadout, bool wasChanged )
 {
 	sTryGetTitanLoadoutCallbackReturn ret
 	ret.wasChanged = false
 	ret.runMoreCallbacks = true
 	ret.loadout = loadout
 
-	if ( loadout.titanClass == "vanguard" )
+	string body = WellenLoadouts_GetWantedBody( player )
+	if ( body == "" || loadout.titanClass == body )
 		return ret
 
-	// zuerst ein eigenes Vanguard-Loadout des Spielers suchen (behaelt Skin usw.)
+	// eigenes Loadout des Spielers fuer diesen Titan (behaelt Skin, Kits usw.)
 	for ( int i = 0; i < NUM_PERSISTENT_TITAN_LOADOUTS; i++ )
 	{
 		TitanLoadoutDef persistent = GetTitanLoadoutFromPersistentData( player, i )
-		if ( persistent.titanClass == "vanguard" )
+		if ( persistent.titanClass == body )
 		{
 			ret.loadout = persistent
 			ret.wasChanged = true
@@ -285,11 +289,11 @@ sTryGetTitanLoadoutCallbackReturn function WS_ForceBTLoadout( entity player, Tit
 		}
 	}
 
-	// sonst das Standard-Vanguard-Loadout
+	// sonst das Standard-Loadout dieses Titans
 	for ( int i = 0; i < NUM_PERSISTENT_TITAN_LOADOUTS; i++ )
 	{
 		TitanLoadoutDef def = clone GetDefaultTitanLoadout( i ) // Kopie: das Spiel aendert das Loadout spaeter
-		if ( def.titanClass == "vanguard" )
+		if ( def.titanClass == body )
 		{
 			ret.loadout = def
 			ret.wasChanged = true
@@ -1737,6 +1741,16 @@ string function WS_MultText( float mult )
 	return string( whole ) + "." + string( int( ( mult - whole ) * 10 + 0.5 ) ) + "x"
 }
 
+// Der Spieler-Boss hat den Titan gewechselt: der neue ist jetzt der Boss
+void function WS_MoveBossStatus( entity oldSoul, entity newSoul )
+{
+	if ( !file.playerBossSouls.contains( oldSoul ) )
+		return
+	file.playerBossSouls.removebyvalue( oldSoul )
+	if ( IsValid( newSoul ) )
+		file.playerBossSouls.append( newSoul )
+}
+
 bool function WS_IsPlayerBoss( entity titan )
 {
 	entity soul = titan.GetTitanSoul()
@@ -1768,7 +1782,7 @@ void function WS_ReleaseOldBoss( entity player, entity titan )
 			offhand.AllowUse( true )
 	}
 
-	titan.SetTitle( "BOSS - Monarch" )
+	titan.SetTitle( "BOSS - " + WS_TitanDisplayName( GetSoulPlayerSettings( soul ) ) )
 	file.allyTitans.append( titan )
 	thread WS_OldBossFights( titan )
 

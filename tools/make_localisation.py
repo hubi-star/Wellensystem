@@ -153,7 +153,7 @@ T = {
 "WELLEN_SETTING_BOSS_ALLE": ("Boss alle X Stufen", "Boss every X levels"),
 "WELLEN_SETTING_START_TITAN": ("Mit Titan starten", "Start with titan"),
 "WELLEN_SETTING_START_LOADOUT": ("Start-Loadout", "Starting loadout"),
-"WS_KIT_STANDARD": ("Standard (Monarch)", "Default (Monarch)"),
+"WS_KIT_STANDARD": ("Dein Titan aus dem Menü", "Your titan from the menu"),
 # --- Piloten-Krieg (v2.2)
 "PL_allegegenalle": ("Alle gegen Alle", "Free-for-All"),
 "PL_allegegenalle_lobby": ("Alle gegen Alle Lobby", "Free-for-All Lobby"),

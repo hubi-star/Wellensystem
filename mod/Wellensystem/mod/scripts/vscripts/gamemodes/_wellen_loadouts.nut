@@ -3,19 +3,21 @@ untyped // Waffen-/Seelen-Abfragen, die es teils nur zur Laufzeit gibt
 // Taste F1 -> Menue, Auswahl mit 1-8.
 // Chat-Befehle:  !loadouts  (Liste)   !ion  !scorch  !ronin  !northstar
 //                !tone  !legion  !expedition  !brute
-// Wie im Singleplayer: Waffe, Ordnance, Defensive, Utility, Core und Nahkampf
-// werden getauscht. Das Aussehen des Titans (Monarch) bleibt gleich.
+// Ion, Scorch, Ronin, Northstar, Tone, Legion = der ECHTE Titan (Koerper + Waffen).
+// Expedition und Brute gibt es nicht als Titan: Monarch-Koerper mit deren Waffen.
 
 global function WellenLoadouts_Init
 global function WellenLoadouts_SetWantedIndex
 global function WellenLoadouts_PadCycle
 global function WellenLoadouts_IsBusy
+global function WellenLoadouts_GetWantedBody
 
 const float WS_LOADOUT_COOLDOWN = 8.0
 
 struct WS_TitanKit
 {
 	string id
+	string body       // Titan-Name im Spiel (GetTitanCharacterName)
 	string displayName
 	string primary
 	string ordnance   // OFFHAND_ORDNANCE  (rechts)
@@ -32,6 +34,9 @@ struct
 	table<entity, int> padCursor       // Controller: aktuell angezeigtes Loadout
 	table<entity, float> padApplyAt    // Controller: wann das gewaehlte Loadout uebernommen wird
 	table<entity, float> lastSwitch
+	array<entity> swappingBody         // Koerper-Wechsel laeuft gerade
+	table<entity, float> lastBodySwap
+	array<entity> foreignWeapons       // traegt Waffen, die nicht zum Koerper gehoeren (Expedition/Brute)
 	array<entity> waitingForSafe       // Wechsel gewuenscht, aber gerade nicht sicher (Core laeuft usw.)
 	table<entity, float> menuOpenUntil
 	table<string, string> fallback // Ersatz, falls eine (Singleplayer-)Waffe im MP nicht geht
@@ -40,14 +45,14 @@ struct
 void function WellenLoadouts_Init()
 {
 	// Expedition wie BT im Singleplayer: XO-16, Multi-Ziel-Raketen, Vortex, Elektro-Rauch, Burst Core
-	WS_AddKit( "expedition", "#WS_KIT_EXPEDITION", "mp_titanweapon_xo16_shorty", "mp_titanweapon_shoulder_rockets", "mp_titanweapon_vortex_shield", "mp_titanability_smoke", "mp_titancore_amp_core", "melee_titan_punch_vanguard" )
-	WS_AddKit( "ion", "#WS_KIT_ION", "mp_titanweapon_particle_accelerator", "mp_titanweapon_laser_lite", "mp_titanweapon_vortex_shield_ion", "mp_titanability_laser_trip", "mp_titancore_laser_cannon", "melee_titan_punch_ion" )
-	WS_AddKit( "scorch", "#WS_KIT_SCORCH", "mp_titanweapon_meteor", "mp_titanweapon_flame_wall", "mp_titanweapon_heat_shield", "mp_titanability_slow_trap", "mp_titancore_flame_wave", "melee_titan_punch_scorch" )
-	WS_AddKit( "ronin", "#WS_KIT_RONIN", "mp_titanweapon_leadwall", "mp_titanweapon_arc_wave", "mp_titanability_basic_block", "mp_titanability_phase_dash", "mp_titancore_shift_core", "melee_titan_sword" )
-	WS_AddKit( "northstar", "#WS_KIT_NORTHSTAR", "mp_titanweapon_sniper", "mp_titanweapon_dumbfire_rockets", "mp_titanability_tether_trap", "mp_titanability_hover", "mp_titancore_flight_core", "melee_titan_punch_northstar" )
-	WS_AddKit( "tone", "#WS_KIT_TONE", "mp_titanweapon_sticky_40mm", "mp_titanweapon_tracker_rockets", "mp_titanability_particle_wall", "mp_titanability_sonar_pulse", "mp_titancore_salvo_core", "melee_titan_punch_tone" )
-	WS_AddKit( "legion", "#WS_KIT_LEGION", "mp_titanweapon_predator_cannon", "mp_titanability_power_shot", "mp_titanability_gun_shield", "mp_titanability_ammo_swap", "mp_titancore_siege_mode", "melee_titan_punch_legion" )
-	WS_AddKit( "brute", "#WS_KIT_BRUTE", "mp_titanweapon_rocketeer_rocketstream", "mp_titanweapon_shoulder_rockets", "mp_titanweapon_vortex_shield", "mp_titanability_hover", "mp_titancore_salvo_core", "melee_titan_punch_vanguard" ) // Brute wie im SP: Schweben auf G, Salvenkern
+	WS_AddKit( "expedition", "vanguard", "#WS_KIT_EXPEDITION", "mp_titanweapon_xo16_shorty", "mp_titanweapon_shoulder_rockets", "mp_titanweapon_vortex_shield", "mp_titanability_smoke", "mp_titancore_amp_core", "melee_titan_punch_vanguard" )
+	WS_AddKit( "ion", "ion", "#WS_KIT_ION", "mp_titanweapon_particle_accelerator", "mp_titanweapon_laser_lite", "mp_titanweapon_vortex_shield_ion", "mp_titanability_laser_trip", "mp_titancore_laser_cannon", "melee_titan_punch_ion" )
+	WS_AddKit( "scorch", "scorch", "#WS_KIT_SCORCH", "mp_titanweapon_meteor", "mp_titanweapon_flame_wall", "mp_titanweapon_heat_shield", "mp_titanability_slow_trap", "mp_titancore_flame_wave", "melee_titan_punch_scorch" )
+	WS_AddKit( "ronin", "ronin", "#WS_KIT_RONIN", "mp_titanweapon_leadwall", "mp_titanweapon_arc_wave", "mp_titanability_basic_block", "mp_titanability_phase_dash", "mp_titancore_shift_core", "melee_titan_sword" )
+	WS_AddKit( "northstar", "northstar", "#WS_KIT_NORTHSTAR", "mp_titanweapon_sniper", "mp_titanweapon_dumbfire_rockets", "mp_titanability_tether_trap", "mp_titanability_hover", "mp_titancore_flight_core", "melee_titan_punch_northstar" )
+	WS_AddKit( "tone", "tone", "#WS_KIT_TONE", "mp_titanweapon_sticky_40mm", "mp_titanweapon_tracker_rockets", "mp_titanability_particle_wall", "mp_titanability_sonar_pulse", "mp_titancore_salvo_core", "melee_titan_punch_tone" )
+	WS_AddKit( "legion", "legion", "#WS_KIT_LEGION", "mp_titanweapon_predator_cannon", "mp_titanability_power_shot", "mp_titanability_gun_shield", "mp_titanability_ammo_swap", "mp_titancore_siege_mode", "melee_titan_punch_legion" )
+	WS_AddKit( "brute", "vanguard", "#WS_KIT_BRUTE", "mp_titanweapon_rocketeer_rocketstream", "mp_titanweapon_shoulder_rockets", "mp_titanweapon_vortex_shield", "mp_titanability_hover", "mp_titancore_salvo_core", "melee_titan_punch_vanguard" ) // Brute wie im SP: Schweben auf G, Salvenkern
 
 	file.fallback[ "mp_titanweapon_xo16_shorty" ] <- "mp_titanweapon_xo16_vanguard"
 	file.fallback[ "mp_titanweapon_rocketeer_rocketstream" ] <- "mp_titanweapon_xo16_vanguard"
@@ -65,10 +70,11 @@ void function WellenLoadouts_Init()
 	AddCallback_OnClientDisconnected( WS_LoadoutsOnDisconnect )
 }
 
-void function WS_AddKit( string id, string displayName, string primary, string ordnance, string defensive, string utility, string core, string melee )
+void function WS_AddKit( string id, string body, string displayName, string primary, string ordnance, string defensive, string utility, string core, string melee )
 {
 	WS_TitanKit kit
 	kit.id = id
+	kit.body = body
 	kit.displayName = displayName
 	kit.primary = primary
 	kit.ordnance = ordnance
@@ -85,6 +91,9 @@ void function WS_LoadoutsOnDisconnect( entity player )
 		delete file.wantedKit[ player ]
 	if ( player in file.lastSwitch )
 		delete file.lastSwitch[ player ]
+	if ( player in file.lastBodySwap )
+		delete file.lastBodySwap[ player ]
+	file.foreignWeapons.removebyvalue( player )
 	if ( player in file.padCursor )
 		delete file.padCursor[ player ]
 	if ( player in file.padApplyAt )
@@ -301,6 +310,8 @@ void function WS_RequestKit( entity player, WS_TitanKit kit )
 // (Aussteigen/Nahkampf) nie wieder aufheben.
 bool function WellenLoadouts_IsBusy( entity player )
 {
+	if ( file.swappingBody.contains( player ) )
+		return true
 	if ( player.ContextAction_IsActive() || player.GetParent() != null )
 		return true
 
@@ -308,7 +319,7 @@ bool function WellenLoadouts_IsBusy( entity player )
 		return false
 
 	entity soul = player.GetTitanSoul()
-	if ( !IsValid( soul ) || soul.IsEjecting() || TitanCoreInUse( player ) )
+	if ( !IsValid( soul ) || soul.IsEjecting() || soul.IsDoomed() || TitanCoreInUse( player ) )
 		return true
 
 	entity active = player.GetActiveWeapon()
@@ -361,6 +372,7 @@ void function WS_ApplyWhenSafe( entity player )
 
 void function WS_OnPilotBecomesTitan( entity player, entity npcTitan )
 {
+	file.foreignWeapons.removebyvalue( player ) // jeder Titan steht mit eigenen Waffen da
 	if ( !( player in file.wantedKit ) )
 		return
 	thread WS_ApplyWantedKitDelayed( player )
@@ -372,8 +384,9 @@ void function WS_OnPilotBecomesTitan( entity player, entity npcTitan )
 // Monarch-Waffen; beim Einsteigen kommt das gewaehlte Loadout zurueck.
 void function WS_OnTitanBecomesPilot( entity player, entity titan )
 {
-	if ( !( player in file.wantedKit ) || !IsValid( titan ) )
+	if ( !file.foreignWeapons.contains( player ) || !IsValid( titan ) )
 		return
+	file.foreignWeapons.removebyvalue( player )
 
 	TakeAllWeapons( titan )
 	WS_TryGiveMain( titan, "mp_titanweapon_xo16_vanguard" )
@@ -404,17 +417,133 @@ void function WS_ApplyWantedKitDelayed( entity player )
 
 	foreach ( WS_TitanKit kit in file.kits )
 	{
-		if ( kit.id == file.wantedKit[ player ] )
+		if ( kit.id != file.wantedKit[ player ] )
+			continue
+
+		// falscher Titan (Auswahl geaendert, waehrend er schon dastand):
+		// erst zu Ende einsteigen, dann wechseln
+		if ( WS_NeedsBodySwap( player, kit ) )
 		{
-			WS_ApplyKit( player, kit )
+			if ( !file.waitingForSafe.contains( player ) )
+				thread WS_ApplyWhenSafe( player )
 			return
 		}
+		WS_ApplyKit( player, kit )
+		return
+	}
+}
+
+// Titan-Koerper, den der Spieler gewaehlt hat ("" = nichts gewaehlt -> Menue-Titan)
+string function WellenLoadouts_GetWantedBody( entity player )
+{
+	if ( player in file.wantedKit )
+	{
+		foreach ( WS_TitanKit kit in file.kits )
+			if ( kit.id == file.wantedKit[ player ] )
+				return kit.body
+	}
+	return ""
+}
+
+bool function WS_NeedsBodySwap( entity player, WS_TitanKit kit )
+{
+	if ( GetTitanCharacterName( player ) == kit.body )
+		return false
+	// gerade erst gewechselt und trotzdem falsch: nicht endlos versuchen
+	return !( player in file.lastBodySwap ) || Time() - file.lastBodySwap[ player ] > 4.0
+}
+
+// Wechselt den kompletten Titan: der Spieler wird kurz zum Piloten und steigt
+// sofort in den neuen Titan um. Zustand in Prozent (Leben, Schild, Core) und
+// Boss-Status bleiben erhalten.
+void function WS_SwapBodyThread( entity player )
+{
+	player.EndSignal( "OnDestroy" )
+	player.EndSignal( "OnDeath" )
+
+	entity oldSoul = player.GetTitanSoul()
+	vector origin = player.GetOrigin()
+	vector angles = < 0, player.EyeAngles().y, 0 >
+	float healthFrac = float( player.GetHealth() ) / float( player.GetMaxHealth() )
+	int oldMaxHealth = player.GetMaxHealth()
+	float shieldFrac = oldSoul.GetShieldHealthMax() > 0 ? float( oldSoul.GetShieldHealth() ) / float( oldSoul.GetShieldHealthMax() ) : 0.0
+	float core = SoulTitanCore_GetNextAvailableTime( oldSoul )
+
+	file.lastBodySwap[ player ] <- Time()
+	file.swappingBody.append( player )
+	player.SetInvulnerable()
+	player.FreezeControlsOnServer()
+
+	OnThreadEnd(
+		function() : ( player )
+		{
+			file.swappingBody.removebyvalue( player )
+			if ( IsValid( player ) )
+			{
+				player.ClearInvulnerable()
+				player.UnfreezeControlsOnServer()
+			}
+		}
+	)
+
+	// raus aus dem alten Titan
+	entity oldTitan = CreateAutoTitanForPlayer_ForTitanBecomesPilot( player )
+	DispatchSpawn( oldTitan )
+	float healthMult = float( oldMaxHealth ) / float( oldTitan.GetMaxHealth() ) // > 1 beim Boss
+	TitanBecomesPilot( player, oldTitan )
+	player.SetPetTitan( null )
+
+	// neuer Titan an derselben Stelle (Loadout kommt ueber WS_ChooseTitanLoadout)
+	entity newTitan = CreateAutoTitanForPlayer_FromTitanLoadout( player, GetTitanLoadoutForPlayer( player ), origin, angles )
+	oldTitan.Destroy()
+	DispatchSpawn( newTitan )
+	newTitan.SetInvulnerable()
+	newTitan.UnsetUsable()
+
+	entity newSoul = newTitan.GetTitanSoul()
+	WS_MoveBossStatus( oldSoul, newSoul )
+	int newMaxHealth = int( newTitan.GetMaxHealth() * healthMult )
+	newTitan.SetMaxHealth( newMaxHealth )
+	newTitan.SetHealth( int( max( 1.0, newMaxHealth * healthFrac ) ) )
+
+	wait 0.1 // kurz Pilot sein, damit das Cockpit des neuen Titans sauber aufgebaut wird
+
+	if ( !IsAlive( newTitan ) )
+		return
+
+	player.SetOrigin( origin )
+	PilotBecomesTitan( player, newTitan )
+	if ( IsValid( newTitan ) )
+		newTitan.Destroy() // PilotBecomesTitan laesst ein NPC-Titan-Objekt zurueck
+
+	entity soul = player.GetTitanSoul()
+	if ( IsValid( soul ) )
+	{
+		soul.SetShieldHealth( int( soul.GetShieldHealthMax() * shieldFrac ) )
+		SoulTitanCore_SetNextAvailableTime( soul, core )
 	}
 }
 
 void function WS_ApplyKit( entity player, WS_TitanKit kit )
 {
 	file.lastSwitch[ player ] <- Time()
+
+	if ( WS_NeedsBodySwap( player, kit ) )
+	{
+		thread WS_SwapBodyThread( player ) // beim Einsteigen geht es in WS_OnPilotBecomesTitan weiter
+		return
+	}
+
+	// echter Titan mit seinen eigenen Waffen: nichts zu tauschen
+	bool nativeBody = kit.body == kit.id && GetTitanCharacterName( player ) == kit.body
+	if ( nativeBody && !file.foreignWeapons.contains( player ) )
+	{
+		NSSendInfoMessageToPlayer( player, "Loadout: " + kit.displayName )
+		return
+	}
+	file.foreignWeapons.removebyvalue( player )
+	if ( !nativeBody )
+		file.foreignWeapons.append( player )
 
 	// alte Waffen weg
 	foreach ( entity weapon in player.GetMainWeapons() )

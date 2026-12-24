@@ -72,7 +72,7 @@ WAS PASSIERT
     verbuendeter KI-Titan mit zufaelligem Loadout. Er heisst so wie sein
     Loadout (Ion, Scorch, Ronin, Northstar, Tone, Legion oder Monarch).
     Ist er zerstoert, kommt in der naechsten Welle ein neuer.
-  - Dein Titan: immer Vanguard/Monarch (BT-Stil, per Chat-Befehl umruestbar). Er muss wie im normalen
+  - Dein Titan: der, den du im Titanfall-Menue ausgewaehlt hast (per F1 wechselbar). Er muss wie im normalen
     Multiplayer ueber die Titan-Leiste verdient werden. Explodiert er,
     musst du die Leiste wieder fuellen.
 
@@ -95,7 +95,8 @@ TITAN-LOADOUTS WIE IM SINGLEPLAYER
     !legion      Predator Cannon, Power Shot, Waffenschild, Munitionswechsel, Smart Core
     !brute       Quad-Raketenwerfer (nur aus dem Singleplayer), Multi-Raketen, Vortex, Schweben (Taste G), Salvenkern
   Im Titan wird sofort gewechselt (8 s Abklingzeit), sonst beim naechsten
-  Einsteigen. Das Aussehen bleibt Monarch. Brute ist eine eigene
+  Einsteigen. Du bekommst den echten Titan; nur
+  Expedition und Brute nutzen den Monarch-Koerper. Brute ist eine eigene
   Zusammenstellung, weil es im Multiplayer kein Brute-Set gibt.
 
 EINSTELLUNGEN (Private Match -> Match-Einstellungen)
@@ -115,7 +116,7 @@ EINSTELLUNGEN (Private Match -> Match-Einstellungen)
     Boss alle X Stufen               Standard 5
   Wellensystem: Startausruestung:
     Mit Titan starten                Standard Aus (Titan-Ansturm: immer an)
-    Start-Loadout                    Monarch, Expedition, Ion, Scorch, Ronin,
+    Start-Loadout                    Dein Titan aus dem Menue, Expedition, Ion, Scorch, Ronin,
                                      Northstar, Tone, Legion oder Brute
 
   Wellensystem: Alle gegen Alle / Alle auf dich:

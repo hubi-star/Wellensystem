@@ -19,6 +19,10 @@ INSTALLATION / UPDATE
   Die alte Version wird automatisch geloescht und durch die neue ersetzt.
   Danach Titanfall 2 komplett neu starten.
 
+  OFFLINE SPIELEN: Im Hauptmenue wie immer Northstar starten. Klappt die
+  Anmeldung ohne Internet nicht, erscheint die Frage "Offline spielen".
+  Loadouts und Fortschritt werden offline nicht gespeichert.
+
   Deinstallieren: install.bat -Uninstall   bzw.   bash install.sh --uninstall
 
 SPIELEN

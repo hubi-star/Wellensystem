@@ -316,6 +316,10 @@ void function WS_OnPlaying()
 
 	printt( "[Wellensystem] Karte: " + GetMapName() + "  DropPod-Punkte: " + string( SpawnPoints_GetDropPod().len() ) + "  Titan-Punkte: " + string( SpawnPoints_GetTitan().len() ) + "  Pilot-Punkte: " + string( SpawnPoints_GetPilot().len() ) + "  Dropship-Punkte: " + string( GetZiplineDropshipSpawns().len() ) + "  AI-Nodes: " + string( GetNodeCount() ) )
 
+	// installierte Version anzeigen (hilft bei Fehlermeldungen)
+	foreach ( entity player in GetPlayerArray() )
+		NSSendInfoMessageToPlayer( player, "#WS_VERSION" )
+
 	if ( file.pilotWar )
 		thread WS_PilotWarLoop()
 	else if ( file.bossRush )

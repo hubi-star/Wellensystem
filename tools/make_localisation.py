@@ -181,6 +181,13 @@ T = {
 }
 LANGS = ["english","german","french","italian","spanish","mspanish","portuguese","russian","polish","japanese","tchinese"]
 out = sys.argv[1]
+# Version aus mod.json: im Menue (Modus-Beschreibung) und beim Match-Start sichtbar
+import json
+VERSION = json.load(open(os.path.join(out, "..", "..", "mod.json")))["Version"]
+T["WS_VERSION"] = ("Wellensystem v" + VERSION, "Wave System v" + VERSION)
+for k in list(T):
+    if k.startswith("PL_") and k.endswith("_desc"):
+        T[k] = tuple(t + " [v" + VERSION + "]" for t in T[k])
 for lang in LANGS:
     idx = 0 if lang == "german" else 1
     body = '"lang"\n{\n\t"Language" "%s"\n\t"Tokens"\n\t{\n' % lang
